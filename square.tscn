@@ -3,11 +3,16 @@
 [ext_resource type="Texture2D" uid="uid://bco4io8y5xb3y" path="res://assets/tile.png" id="1_5epwn"]
 [ext_resource type="Script" uid="uid://dbck0ughnyu84" path="res://square.gd" id="2_xncbd"]
 
-[node name="Square" type="TextureButton" unique_id=1862265064]
-texture_normal = ExtResource("1_5epwn")
-texture_pressed = ExtResource("1_5epwn")
-texture_hover = ExtResource("1_5epwn")
-texture_disabled = ExtResource("1_5epwn")
-texture_focused = ExtResource("1_5epwn")
+[node name="Square" type="Button" unique_id=1257545969]
+offset_right = 96.0
+offset_bottom = 96.0
 script = ExtResource("2_xncbd")
 x = 1
+
+[node name="Tile" type="Sprite2D" parent="." unique_id=986875055]
+position = Vector2(48, 48)
+texture = ExtResource("1_5epwn")
+
+[node name="Piece" type="Sprite2D" parent="." unique_id=1467813935]
+z_index = 50
+position = Vector2(48, 48)

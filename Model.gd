@@ -16,6 +16,11 @@ class Piece:
 	var type: PieceType;
 	var color: PieceColor;
 	
+	func get_asset():
+		if color == PieceColor.White:
+			return Model.get_white_piece_asset(type)
+		else:
+			return Model.get_black_piece_asset(type)
 	
 class Square:
 	var inherent_ai_value: Dictionary[PieceType, int];
@@ -37,15 +42,32 @@ func get_white_piece_asset(type: PieceType):
 	match type:
 		PieceType.Rook:
 			return ROOK_W
+		PieceType.Bishop:
+			return BISHOP_W
+		PieceType.Knight:
+			return KNIGHT_W
+		PieceType.Queen:
+			return QUEEN_W
+			
+func get_black_piece_asset(type: PieceType):
+	match type:
+		PieceType.Rook:
+			return ROOK_B
+		PieceType.Bishop:
+			return BISHOP_B
+		PieceType.Knight:
+			return KNIGHT_B
+		PieceType.Queen:
+			return QUEEN_B
 
 func _ready():
-	print("hello")
 	for x in range(11):
 		board.append([])
 		for y in range(11):
 			var square: Square = Square.new()
 			square.empty = true
 			square.piece = null
+			
 			for piece in PieceType.values():
 				match piece:
 					PieceType.Rook:
@@ -66,5 +88,3 @@ func _ready():
 				for key in square.inherent_ai_value.keys():
 					square.inherent_ai_value.set(key, square.inherent_ai_value.get(key) + 10)
 			board[x].append(square)
-			
-	print(board)	
