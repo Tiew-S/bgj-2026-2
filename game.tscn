@@ -1,9 +1,951 @@
 [gd_scene format=3 uid="uid://5dwov2554snw"]
 
-[node name="Game_tscn" type="Control" unique_id=1141106687]
+[ext_resource type="PackedScene" uid="uid://dk6inxpib3f6a" path="res://square.tscn" id="1_80nbo"]
+[ext_resource type="Script" uid="uid://bb0s4dwqyawec" path="res://game.gd" id="1_feb5d"]
+[ext_resource type="Texture2D" uid="uid://df6gdtmr3r2fn" path="res://assets/king_w.png" id="3_feb5d"]
+
+[node name="Game" type="Control" unique_id=1141106687]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+script = ExtResource("1_feb5d")
+
+[node name="Board" type="Node2D" parent="." unique_id=1867965209]
+
+[node name="Square" parent="Board" unique_id=1862265064 instance=ExtResource("1_80nbo")]
+x = 0
+
+[node name="Square2" parent="Board" unique_id=1835114732 instance=ExtResource("1_80nbo")]
+offset_left = 96.0
+offset_right = 192.0
+offset_bottom = 96.0
+
+[node name="Square3" parent="Board" unique_id=1200174405 instance=ExtResource("1_80nbo")]
+offset_left = 192.0
+offset_right = 288.0
+offset_bottom = 96.0
+x = 2
+
+[node name="Square4" parent="Board" unique_id=2055289748 instance=ExtResource("1_80nbo")]
+offset_left = 288.0
+offset_right = 384.0
+offset_bottom = 96.0
+x = 3
+
+[node name="Square5" parent="Board" unique_id=1146678025 instance=ExtResource("1_80nbo")]
+offset_left = 384.0
+offset_right = 480.0
+offset_bottom = 96.0
+x = 4
+
+[node name="Square6" parent="Board" unique_id=139113776 instance=ExtResource("1_80nbo")]
+offset_left = 480.0
+offset_right = 576.0
+offset_bottom = 96.0
+x = 5
+
+[node name="Square7" parent="Board" unique_id=1772579261 instance=ExtResource("1_80nbo")]
+offset_left = 576.0
+offset_right = 672.0
+offset_bottom = 96.0
+x = 6
+
+[node name="Square8" parent="Board" unique_id=17592785 instance=ExtResource("1_80nbo")]
+offset_left = 672.0
+offset_right = 768.0
+offset_bottom = 96.0
+x = 7
+
+[node name="Square9" parent="Board" unique_id=1783447396 instance=ExtResource("1_80nbo")]
+offset_left = 768.0
+offset_right = 864.0
+offset_bottom = 96.0
+x = 8
+
+[node name="Square10" parent="Board" unique_id=490796876 instance=ExtResource("1_80nbo")]
+offset_left = 864.0
+offset_right = 960.0
+offset_bottom = 96.0
+x = 9
+
+[node name="Square11" parent="Board" unique_id=1337309083 instance=ExtResource("1_80nbo")]
+offset_left = 960.0
+offset_right = 1056.0
+offset_bottom = 96.0
+x = 10
+
+[node name="Square12" parent="Board" unique_id=961886022 instance=ExtResource("1_80nbo")]
+offset_top = 96.0
+offset_right = 96.0
+offset_bottom = 192.0
+x = 0
+y = 1
+
+[node name="Square13" parent="Board" unique_id=803560705 instance=ExtResource("1_80nbo")]
+offset_left = 96.0
+offset_top = 96.0
+offset_right = 192.0
+offset_bottom = 192.0
+y = 1
+
+[node name="Square14" parent="Board" unique_id=1617567551 instance=ExtResource("1_80nbo")]
+offset_left = 192.0
+offset_top = 96.0
+offset_right = 288.0
+offset_bottom = 192.0
+x = 2
+y = 1
+
+[node name="Square15" parent="Board" unique_id=129857171 instance=ExtResource("1_80nbo")]
+offset_left = 288.0
+offset_top = 96.0
+offset_right = 384.0
+offset_bottom = 192.0
+x = 3
+y = 1
+
+[node name="Square16" parent="Board" unique_id=1182785205 instance=ExtResource("1_80nbo")]
+offset_left = 384.0
+offset_top = 96.0
+offset_right = 480.0
+offset_bottom = 192.0
+x = 4
+y = 1
+
+[node name="Square17" parent="Board" unique_id=567277556 instance=ExtResource("1_80nbo")]
+offset_left = 480.0
+offset_top = 96.0
+offset_right = 576.0
+offset_bottom = 192.0
+x = 5
+y = 1
+
+[node name="Square18" parent="Board" unique_id=1367592670 instance=ExtResource("1_80nbo")]
+offset_left = 576.0
+offset_top = 96.0
+offset_right = 672.0
+offset_bottom = 192.0
+x = 6
+y = 1
+
+[node name="Square19" parent="Board" unique_id=1349751289 instance=ExtResource("1_80nbo")]
+offset_left = 672.0
+offset_top = 96.0
+offset_right = 768.0
+offset_bottom = 192.0
+x = 7
+y = 1
+
+[node name="Square20" parent="Board" unique_id=1683491291 instance=ExtResource("1_80nbo")]
+offset_left = 768.0
+offset_top = 96.0
+offset_right = 864.0
+offset_bottom = 192.0
+x = 8
+y = 1
+
+[node name="Square21" parent="Board" unique_id=1175034484 instance=ExtResource("1_80nbo")]
+offset_left = 864.0
+offset_top = 96.0
+offset_right = 960.0
+offset_bottom = 192.0
+x = 9
+y = 1
+
+[node name="Square22" parent="Board" unique_id=176520913 instance=ExtResource("1_80nbo")]
+offset_left = 960.0
+offset_top = 96.0
+offset_right = 1056.0
+offset_bottom = 192.0
+x = 10
+y = 1
+
+[node name="Square23" parent="Board" unique_id=328206211 instance=ExtResource("1_80nbo")]
+offset_top = 192.0
+offset_right = 96.0
+offset_bottom = 288.0
+x = 0
+y = 2
+
+[node name="Square24" parent="Board" unique_id=302576985 instance=ExtResource("1_80nbo")]
+offset_left = 96.0
+offset_top = 192.0
+offset_right = 192.0
+offset_bottom = 288.0
+y = 2
+
+[node name="Square25" parent="Board" unique_id=1852033889 instance=ExtResource("1_80nbo")]
+offset_left = 192.0
+offset_top = 192.0
+offset_right = 288.0
+offset_bottom = 288.0
+x = 2
+y = 2
+
+[node name="Square26" parent="Board" unique_id=180458043 instance=ExtResource("1_80nbo")]
+offset_left = 288.0
+offset_top = 192.0
+offset_right = 384.0
+offset_bottom = 288.0
+x = 3
+y = 2
+
+[node name="Square27" parent="Board" unique_id=1742388947 instance=ExtResource("1_80nbo")]
+offset_left = 384.0
+offset_top = 192.0
+offset_right = 480.0
+offset_bottom = 288.0
+x = 4
+y = 2
+
+[node name="Square28" parent="Board" unique_id=1906364414 instance=ExtResource("1_80nbo")]
+offset_left = 480.0
+offset_top = 192.0
+offset_right = 576.0
+offset_bottom = 288.0
+x = 5
+y = 2
+
+[node name="Square29" parent="Board" unique_id=1596525435 instance=ExtResource("1_80nbo")]
+offset_left = 576.0
+offset_top = 192.0
+offset_right = 672.0
+offset_bottom = 288.0
+x = 6
+y = 2
+
+[node name="Square30" parent="Board" unique_id=84630846 instance=ExtResource("1_80nbo")]
+offset_left = 672.0
+offset_top = 192.0
+offset_right = 768.0
+offset_bottom = 288.0
+x = 7
+y = 2
+
+[node name="Square31" parent="Board" unique_id=1327883292 instance=ExtResource("1_80nbo")]
+offset_left = 768.0
+offset_top = 192.0
+offset_right = 864.0
+offset_bottom = 288.0
+x = 8
+y = 2
+
+[node name="Square32" parent="Board" unique_id=1813143910 instance=ExtResource("1_80nbo")]
+offset_left = 864.0
+offset_top = 192.0
+offset_right = 960.0
+offset_bottom = 288.0
+x = 9
+y = 2
+
+[node name="Square33" parent="Board" unique_id=1143661961 instance=ExtResource("1_80nbo")]
+offset_left = 960.0
+offset_top = 192.0
+offset_right = 1056.0
+offset_bottom = 288.0
+x = 10
+y = 2
+
+[node name="Square34" parent="Board" unique_id=195974953 instance=ExtResource("1_80nbo")]
+offset_top = 288.0
+offset_right = 96.0
+offset_bottom = 384.0
+x = 0
+y = 3
+
+[node name="Square35" parent="Board" unique_id=917622801 instance=ExtResource("1_80nbo")]
+offset_left = 96.0
+offset_top = 288.0
+offset_right = 192.0
+offset_bottom = 384.0
+y = 3
+
+[node name="Square36" parent="Board" unique_id=1656336897 instance=ExtResource("1_80nbo")]
+offset_left = 192.0
+offset_top = 288.0
+offset_right = 288.0
+offset_bottom = 384.0
+x = 2
+y = 3
+
+[node name="Square37" parent="Board" unique_id=666054577 instance=ExtResource("1_80nbo")]
+offset_left = 288.0
+offset_top = 288.0
+offset_right = 384.0
+offset_bottom = 384.0
+x = 3
+y = 3
+
+[node name="Square38" parent="Board" unique_id=2103412721 instance=ExtResource("1_80nbo")]
+offset_left = 384.0
+offset_top = 288.0
+offset_right = 480.0
+offset_bottom = 384.0
+x = 4
+y = 3
+
+[node name="Square39" parent="Board" unique_id=413119714 instance=ExtResource("1_80nbo")]
+offset_left = 480.0
+offset_top = 288.0
+offset_right = 576.0
+offset_bottom = 384.0
+x = 5
+y = 3
+
+[node name="Square40" parent="Board" unique_id=804253564 instance=ExtResource("1_80nbo")]
+offset_left = 576.0
+offset_top = 288.0
+offset_right = 672.0
+offset_bottom = 384.0
+x = 6
+y = 3
+
+[node name="Square41" parent="Board" unique_id=1198906058 instance=ExtResource("1_80nbo")]
+offset_left = 672.0
+offset_top = 288.0
+offset_right = 768.0
+offset_bottom = 384.0
+x = 7
+y = 3
+
+[node name="Square42" parent="Board" unique_id=593361557 instance=ExtResource("1_80nbo")]
+offset_left = 768.0
+offset_top = 288.0
+offset_right = 864.0
+offset_bottom = 384.0
+x = 8
+y = 3
+
+[node name="Square43" parent="Board" unique_id=1919101117 instance=ExtResource("1_80nbo")]
+offset_left = 864.0
+offset_top = 288.0
+offset_right = 960.0
+offset_bottom = 384.0
+x = 9
+y = 3
+
+[node name="Square44" parent="Board" unique_id=1655909914 instance=ExtResource("1_80nbo")]
+offset_left = 960.0
+offset_top = 288.0
+offset_right = 1056.0
+offset_bottom = 384.0
+x = 10
+y = 3
+
+[node name="Square45" parent="Board" unique_id=1496026492 instance=ExtResource("1_80nbo")]
+offset_top = 384.0
+offset_right = 96.0
+offset_bottom = 480.0
+x = 0
+y = 4
+
+[node name="Square46" parent="Board" unique_id=1357858858 instance=ExtResource("1_80nbo")]
+offset_left = 96.0
+offset_top = 384.0
+offset_right = 192.0
+offset_bottom = 480.0
+y = 4
+
+[node name="Square47" parent="Board" unique_id=61577991 instance=ExtResource("1_80nbo")]
+offset_left = 192.0
+offset_top = 384.0
+offset_right = 288.0
+offset_bottom = 480.0
+x = 2
+y = 4
+
+[node name="Square48" parent="Board" unique_id=90941836 instance=ExtResource("1_80nbo")]
+offset_left = 288.0
+offset_top = 384.0
+offset_right = 384.0
+offset_bottom = 480.0
+x = 3
+y = 4
+
+[node name="Square49" parent="Board" unique_id=2065514859 instance=ExtResource("1_80nbo")]
+offset_left = 384.0
+offset_top = 384.0
+offset_right = 480.0
+offset_bottom = 480.0
+x = 4
+y = 4
+kings_neighbor = true
+
+[node name="Square50" parent="Board" unique_id=1847112330 instance=ExtResource("1_80nbo")]
+offset_left = 480.0
+offset_top = 384.0
+offset_right = 576.0
+offset_bottom = 480.0
+x = 5
+y = 4
+kings_neighbor = true
+
+[node name="Square51" parent="Board" unique_id=1668279183 instance=ExtResource("1_80nbo")]
+offset_left = 576.0
+offset_top = 384.0
+offset_right = 672.0
+offset_bottom = 480.0
+x = 6
+y = 4
+kings_neighbor = true
+
+[node name="Square52" parent="Board" unique_id=1269739358 instance=ExtResource("1_80nbo")]
+offset_left = 672.0
+offset_top = 384.0
+offset_right = 768.0
+offset_bottom = 480.0
+x = 7
+y = 4
+
+[node name="Square53" parent="Board" unique_id=1782298951 instance=ExtResource("1_80nbo")]
+offset_left = 768.0
+offset_top = 384.0
+offset_right = 864.0
+offset_bottom = 480.0
+x = 8
+y = 4
+
+[node name="Square54" parent="Board" unique_id=28207552 instance=ExtResource("1_80nbo")]
+offset_left = 864.0
+offset_top = 384.0
+offset_right = 960.0
+offset_bottom = 480.0
+x = 9
+y = 4
+
+[node name="Square55" parent="Board" unique_id=14645374 instance=ExtResource("1_80nbo")]
+offset_left = 960.0
+offset_top = 384.0
+offset_right = 1056.0
+offset_bottom = 480.0
+x = 10
+y = 4
+
+[node name="Square56" parent="Board" unique_id=133259876 instance=ExtResource("1_80nbo")]
+offset_top = 480.0
+offset_right = 96.0
+offset_bottom = 576.0
+x = 0
+y = 5
+
+[node name="Square57" parent="Board" unique_id=83697460 instance=ExtResource("1_80nbo")]
+offset_left = 96.0
+offset_top = 480.0
+offset_right = 192.0
+offset_bottom = 576.0
+y = 5
+
+[node name="Square58" parent="Board" unique_id=1551294294 instance=ExtResource("1_80nbo")]
+offset_left = 192.0
+offset_top = 480.0
+offset_right = 288.0
+offset_bottom = 576.0
+x = 2
+y = 5
+
+[node name="Square59" parent="Board" unique_id=2025923845 instance=ExtResource("1_80nbo")]
+offset_left = 288.0
+offset_top = 480.0
+offset_right = 384.0
+offset_bottom = 576.0
+x = 3
+y = 5
+
+[node name="Square60" parent="Board" unique_id=321857839 instance=ExtResource("1_80nbo")]
+offset_left = 384.0
+offset_top = 480.0
+offset_right = 480.0
+offset_bottom = 576.0
+x = 4
+y = 5
+kings_neighbor = true
+
+[node name="Square61" parent="Board" unique_id=503699275 instance=ExtResource("1_80nbo")]
+offset_left = 480.0
+offset_top = 480.0
+offset_right = 576.0
+offset_bottom = 576.0
+x = 5
+y = 5
+kings_neighbor = true
+
+[node name="Square62" parent="Board" unique_id=1664908407 instance=ExtResource("1_80nbo")]
+offset_left = 576.0
+offset_top = 480.0
+offset_right = 672.0
+offset_bottom = 576.0
+x = 6
+y = 5
+kings_neighbor = true
+
+[node name="Square63" parent="Board" unique_id=898272571 instance=ExtResource("1_80nbo")]
+offset_left = 672.0
+offset_top = 480.0
+offset_right = 768.0
+offset_bottom = 576.0
+x = 7
+y = 5
+
+[node name="Square64" parent="Board" unique_id=1973462947 instance=ExtResource("1_80nbo")]
+offset_left = 768.0
+offset_top = 480.0
+offset_right = 864.0
+offset_bottom = 576.0
+x = 8
+y = 5
+
+[node name="Square65" parent="Board" unique_id=1852211958 instance=ExtResource("1_80nbo")]
+offset_left = 864.0
+offset_top = 480.0
+offset_right = 960.0
+offset_bottom = 576.0
+x = 9
+y = 5
+
+[node name="Square66" parent="Board" unique_id=1830702372 instance=ExtResource("1_80nbo")]
+offset_left = 960.0
+offset_top = 480.0
+offset_right = 1056.0
+offset_bottom = 576.0
+x = 10
+y = 5
+
+[node name="Square67" parent="Board" unique_id=991241146 instance=ExtResource("1_80nbo")]
+offset_top = 576.0
+offset_right = 96.0
+offset_bottom = 672.0
+x = 0
+y = 6
+
+[node name="Square68" parent="Board" unique_id=115854749 instance=ExtResource("1_80nbo")]
+offset_left = 96.0
+offset_top = 576.0
+offset_right = 192.0
+offset_bottom = 672.0
+y = 6
+
+[node name="Square69" parent="Board" unique_id=1108084968 instance=ExtResource("1_80nbo")]
+offset_left = 192.0
+offset_top = 576.0
+offset_right = 288.0
+offset_bottom = 672.0
+x = 2
+y = 6
+
+[node name="Square70" parent="Board" unique_id=377222987 instance=ExtResource("1_80nbo")]
+offset_left = 288.0
+offset_top = 576.0
+offset_right = 384.0
+offset_bottom = 672.0
+x = 3
+y = 6
+
+[node name="Square71" parent="Board" unique_id=2643296 instance=ExtResource("1_80nbo")]
+offset_left = 384.0
+offset_top = 576.0
+offset_right = 480.0
+offset_bottom = 672.0
+x = 4
+y = 6
+kings_neighbor = true
+
+[node name="Square72" parent="Board" unique_id=1373767490 instance=ExtResource("1_80nbo")]
+offset_left = 480.0
+offset_top = 576.0
+offset_right = 576.0
+offset_bottom = 672.0
+x = 5
+y = 6
+kings_neighbor = true
+
+[node name="Square73" parent="Board" unique_id=1141669375 instance=ExtResource("1_80nbo")]
+offset_left = 576.0
+offset_top = 576.0
+offset_right = 672.0
+offset_bottom = 672.0
+x = 6
+y = 6
+kings_neighbor = true
+
+[node name="Square74" parent="Board" unique_id=405340858 instance=ExtResource("1_80nbo")]
+offset_left = 672.0
+offset_top = 576.0
+offset_right = 768.0
+offset_bottom = 672.0
+x = 7
+y = 6
+
+[node name="Square75" parent="Board" unique_id=935720133 instance=ExtResource("1_80nbo")]
+offset_left = 768.0
+offset_top = 576.0
+offset_right = 864.0
+offset_bottom = 672.0
+x = 8
+y = 6
+
+[node name="Square76" parent="Board" unique_id=344710235 instance=ExtResource("1_80nbo")]
+offset_left = 864.0
+offset_top = 576.0
+offset_right = 960.0
+offset_bottom = 672.0
+x = 9
+y = 6
+
+[node name="Square77" parent="Board" unique_id=1510788164 instance=ExtResource("1_80nbo")]
+offset_left = 960.0
+offset_top = 576.0
+offset_right = 1056.0
+offset_bottom = 672.0
+x = 10
+y = 6
+
+[node name="Square78" parent="Board" unique_id=1062580696 instance=ExtResource("1_80nbo")]
+offset_top = 672.0
+offset_right = 96.0
+offset_bottom = 768.0
+x = 0
+y = 7
+
+[node name="Square79" parent="Board" unique_id=359410814 instance=ExtResource("1_80nbo")]
+offset_left = 96.0
+offset_top = 672.0
+offset_right = 192.0
+offset_bottom = 768.0
+y = 7
+
+[node name="Square80" parent="Board" unique_id=603080838 instance=ExtResource("1_80nbo")]
+offset_left = 192.0
+offset_top = 672.0
+offset_right = 288.0
+offset_bottom = 768.0
+x = 2
+y = 7
+
+[node name="Square81" parent="Board" unique_id=235004884 instance=ExtResource("1_80nbo")]
+offset_left = 288.0
+offset_top = 672.0
+offset_right = 384.0
+offset_bottom = 768.0
+x = 3
+y = 7
+
+[node name="Square82" parent="Board" unique_id=474662948 instance=ExtResource("1_80nbo")]
+offset_left = 384.0
+offset_top = 672.0
+offset_right = 480.0
+offset_bottom = 768.0
+x = 4
+y = 7
+
+[node name="Square83" parent="Board" unique_id=1073539186 instance=ExtResource("1_80nbo")]
+offset_left = 480.0
+offset_top = 672.0
+offset_right = 576.0
+offset_bottom = 768.0
+x = 5
+y = 7
+
+[node name="Square84" parent="Board" unique_id=997399029 instance=ExtResource("1_80nbo")]
+offset_left = 576.0
+offset_top = 672.0
+offset_right = 672.0
+offset_bottom = 768.0
+x = 6
+y = 7
+
+[node name="Square85" parent="Board" unique_id=1534426451 instance=ExtResource("1_80nbo")]
+offset_left = 672.0
+offset_top = 672.0
+offset_right = 768.0
+offset_bottom = 768.0
+x = 7
+y = 7
+
+[node name="Square86" parent="Board" unique_id=173419636 instance=ExtResource("1_80nbo")]
+offset_left = 768.0
+offset_top = 672.0
+offset_right = 864.0
+offset_bottom = 768.0
+x = 8
+y = 7
+
+[node name="Square87" parent="Board" unique_id=1534561333 instance=ExtResource("1_80nbo")]
+offset_left = 864.0
+offset_top = 672.0
+offset_right = 960.0
+offset_bottom = 768.0
+x = 9
+y = 7
+
+[node name="Square88" parent="Board" unique_id=1697261213 instance=ExtResource("1_80nbo")]
+offset_left = 960.0
+offset_top = 672.0
+offset_right = 1056.0
+offset_bottom = 768.0
+x = 10
+y = 7
+
+[node name="Square89" parent="Board" unique_id=931688273 instance=ExtResource("1_80nbo")]
+offset_top = 768.0
+offset_right = 96.0
+offset_bottom = 864.0
+x = 0
+y = 8
+
+[node name="Square90" parent="Board" unique_id=1017819333 instance=ExtResource("1_80nbo")]
+offset_left = 96.0
+offset_top = 768.0
+offset_right = 192.0
+offset_bottom = 864.0
+y = 8
+
+[node name="Square91" parent="Board" unique_id=807717987 instance=ExtResource("1_80nbo")]
+offset_left = 192.0
+offset_top = 768.0
+offset_right = 288.0
+offset_bottom = 864.0
+x = 2
+y = 8
+
+[node name="Square92" parent="Board" unique_id=193148291 instance=ExtResource("1_80nbo")]
+offset_left = 288.0
+offset_top = 768.0
+offset_right = 384.0
+offset_bottom = 864.0
+x = 3
+y = 8
+
+[node name="Square93" parent="Board" unique_id=733943192 instance=ExtResource("1_80nbo")]
+offset_left = 384.0
+offset_top = 768.0
+offset_right = 480.0
+offset_bottom = 864.0
+x = 4
+y = 8
+
+[node name="Square94" parent="Board" unique_id=949654341 instance=ExtResource("1_80nbo")]
+offset_left = 480.0
+offset_top = 768.0
+offset_right = 576.0
+offset_bottom = 864.0
+x = 5
+y = 8
+
+[node name="Square95" parent="Board" unique_id=970010094 instance=ExtResource("1_80nbo")]
+offset_left = 576.0
+offset_top = 768.0
+offset_right = 672.0
+offset_bottom = 864.0
+x = 6
+y = 8
+
+[node name="Square96" parent="Board" unique_id=843071688 instance=ExtResource("1_80nbo")]
+offset_left = 672.0
+offset_top = 768.0
+offset_right = 768.0
+offset_bottom = 864.0
+x = 7
+y = 8
+
+[node name="Square97" parent="Board" unique_id=570561420 instance=ExtResource("1_80nbo")]
+offset_left = 768.0
+offset_top = 768.0
+offset_right = 864.0
+offset_bottom = 864.0
+x = 8
+y = 8
+
+[node name="Square98" parent="Board" unique_id=1224637411 instance=ExtResource("1_80nbo")]
+offset_left = 864.0
+offset_top = 768.0
+offset_right = 960.0
+offset_bottom = 864.0
+x = 9
+y = 8
+
+[node name="Square99" parent="Board" unique_id=1118930786 instance=ExtResource("1_80nbo")]
+offset_left = 960.0
+offset_top = 768.0
+offset_right = 1056.0
+offset_bottom = 864.0
+x = 10
+y = 8
+
+[node name="Square100" parent="Board" unique_id=917712214 instance=ExtResource("1_80nbo")]
+offset_top = 864.0
+offset_right = 96.0
+offset_bottom = 960.0
+x = 0
+y = 9
+
+[node name="Square101" parent="Board" unique_id=1098084247 instance=ExtResource("1_80nbo")]
+offset_left = 96.0
+offset_top = 864.0
+offset_right = 192.0
+offset_bottom = 960.0
+y = 9
+
+[node name="Square102" parent="Board" unique_id=2082409200 instance=ExtResource("1_80nbo")]
+offset_left = 192.0
+offset_top = 864.0
+offset_right = 288.0
+offset_bottom = 960.0
+x = 2
+y = 9
+
+[node name="Square103" parent="Board" unique_id=1073061719 instance=ExtResource("1_80nbo")]
+offset_left = 288.0
+offset_top = 864.0
+offset_right = 384.0
+offset_bottom = 960.0
+x = 3
+y = 9
+
+[node name="Square104" parent="Board" unique_id=1514363120 instance=ExtResource("1_80nbo")]
+offset_left = 384.0
+offset_top = 864.0
+offset_right = 480.0
+offset_bottom = 960.0
+x = 4
+y = 9
+
+[node name="Square105" parent="Board" unique_id=1358009341 instance=ExtResource("1_80nbo")]
+offset_left = 480.0
+offset_top = 864.0
+offset_right = 576.0
+offset_bottom = 960.0
+x = 5
+y = 9
+
+[node name="Square106" parent="Board" unique_id=367850875 instance=ExtResource("1_80nbo")]
+offset_left = 576.0
+offset_top = 864.0
+offset_right = 672.0
+offset_bottom = 960.0
+x = 6
+y = 9
+
+[node name="Square107" parent="Board" unique_id=58231470 instance=ExtResource("1_80nbo")]
+offset_left = 672.0
+offset_top = 864.0
+offset_right = 768.0
+offset_bottom = 960.0
+x = 7
+y = 9
+
+[node name="Square108" parent="Board" unique_id=1272230308 instance=ExtResource("1_80nbo")]
+offset_left = 768.0
+offset_top = 864.0
+offset_right = 864.0
+offset_bottom = 960.0
+x = 8
+y = 9
+
+[node name="Square109" parent="Board" unique_id=1244893084 instance=ExtResource("1_80nbo")]
+offset_left = 864.0
+offset_top = 864.0
+offset_right = 960.0
+offset_bottom = 960.0
+x = 9
+y = 9
+
+[node name="Square110" parent="Board" unique_id=413987022 instance=ExtResource("1_80nbo")]
+offset_left = 960.0
+offset_top = 864.0
+offset_right = 1056.0
+offset_bottom = 960.0
+x = 10
+y = 9
+
+[node name="Square111" parent="Board" unique_id=654180918 instance=ExtResource("1_80nbo")]
+offset_top = 960.0
+offset_right = 96.0
+offset_bottom = 1056.0
+x = 0
+y = 10
+
+[node name="Square112" parent="Board" unique_id=1047517901 instance=ExtResource("1_80nbo")]
+offset_left = 96.0
+offset_top = 960.0
+offset_right = 192.0
+offset_bottom = 1056.0
+y = 10
+
+[node name="Square113" parent="Board" unique_id=1179153590 instance=ExtResource("1_80nbo")]
+offset_left = 192.0
+offset_top = 960.0
+offset_right = 288.0
+offset_bottom = 1056.0
+x = 2
+y = 10
+
+[node name="Square114" parent="Board" unique_id=1985656097 instance=ExtResource("1_80nbo")]
+offset_left = 288.0
+offset_top = 960.0
+offset_right = 384.0
+offset_bottom = 1056.0
+x = 3
+y = 10
+
+[node name="Square115" parent="Board" unique_id=1796780873 instance=ExtResource("1_80nbo")]
+offset_left = 384.0
+offset_top = 960.0
+offset_right = 480.0
+offset_bottom = 1056.0
+x = 4
+y = 10
+
+[node name="Square116" parent="Board" unique_id=902313534 instance=ExtResource("1_80nbo")]
+offset_left = 480.0
+offset_top = 960.0
+offset_right = 576.0
+offset_bottom = 1056.0
+x = 5
+y = 10
+
+[node name="Square117" parent="Board" unique_id=726930988 instance=ExtResource("1_80nbo")]
+offset_left = 576.0
+offset_top = 960.0
+offset_right = 672.0
+offset_bottom = 1056.0
+x = 6
+y = 10
+
+[node name="Square118" parent="Board" unique_id=1055799153 instance=ExtResource("1_80nbo")]
+offset_left = 672.0
+offset_top = 960.0
+offset_right = 768.0
+offset_bottom = 1056.0
+x = 7
+y = 10
+
+[node name="Square119" parent="Board" unique_id=326019172 instance=ExtResource("1_80nbo")]
+offset_left = 768.0
+offset_top = 960.0
+offset_right = 864.0
+offset_bottom = 1056.0
+x = 8
+y = 10
+
+[node name="Square120" parent="Board" unique_id=1303632368 instance=ExtResource("1_80nbo")]
+offset_left = 864.0
+offset_top = 960.0
+offset_right = 960.0
+offset_bottom = 1056.0
+x = 9
+y = 10
+
+[node name="Square121" parent="Board" unique_id=2105181017 instance=ExtResource("1_80nbo")]
+offset_left = 960.0
+offset_top = 960.0
+offset_right = 1056.0
+offset_bottom = 1056.0
+x = 10
+y = 10
+
+[node name="KingImage" type="Sprite2D" parent="." unique_id=214619868]
+position = Vector2(529, 529)
+texture = ExtResource("3_feb5d")

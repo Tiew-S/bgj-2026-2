@@ -1,0 +1,13 @@
+[gd_scene format=3 uid="uid://dk6inxpib3f6a"]
+
+[ext_resource type="Texture2D" uid="uid://bco4io8y5xb3y" path="res://assets/tile.png" id="1_5epwn"]
+[ext_resource type="Script" uid="uid://dbck0ughnyu84" path="res://square.gd" id="2_xncbd"]
+
+[node name="Square" type="TextureButton" unique_id=1862265064]
+texture_normal = ExtResource("1_5epwn")
+texture_pressed = ExtResource("1_5epwn")
+texture_hover = ExtResource("1_5epwn")
+texture_disabled = ExtResource("1_5epwn")
+texture_focused = ExtResource("1_5epwn")
+script = ExtResource("2_xncbd")
+x = 1

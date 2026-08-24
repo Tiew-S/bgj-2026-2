@@ -17,10 +17,12 @@ config/icon="res://icon.svg"
 
 [autoload]
 
-Game="*uid://df7d81t43utso"
+Model="*uid://df7d81t43utso"
 
 [display]
 
+window/size/viewport_width=1584
+window/size/viewport_height=1056
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 
@@ -34,6 +36,7 @@ joypads/ignore_joypad_on_unfocused_application=true
 
 [rendering]
 
+textures/canvas_textures/default_texture_filter=0
 rendering_device/driver.windows="d3d12"
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
