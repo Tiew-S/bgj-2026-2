@@ -29,15 +29,38 @@ func placement(x: int, y: int):
 		Model.board[y][x].piece.type = court.pop_front()
 		$PlacementPhaseUI/Piece.scale *= 0.95
 		
+func get_square_at(x: int, y: int):
+	return $Board.get_node("Square" + str(x*11 + y + 1))
+		
+		
+	
 func battle(x: int, y: int):
-	if turn == Model.PieceColor.White:
-		selection = Vector2i(x, y)
-
+	match turn:
+		Model.PieceColor.White:
+			if selection && legal_positions_for_selection.has(Vector2i(x, y)):
+				Model.board[y][x].empty = false
+				Model.board[selection.y][selection.x].empty = true
+				Model.board[y][x].piece = Model.board[selection.y][selection.x].piece
+				Model.board[selection.y][selection.x].piece = null
+				selection = null
+				black_turn()
+			else:
+				if !Model.board[y][x].empty && Model.board[y][x].piece.color == Model.PieceColor.White && Vector2i(x, y) != selection:
+					selection = Vector2i(x, y)
+				else:
+					selection = null
+			
+	if selection != null:
+		legal_positions_for_selection = Model.get_legal_positions_for_piece_at(selection.x, selection.y)
+	else:
+		legal_positions_for_selection = []
+	
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	court.shuffle()
 	
 var selection = null
+var legal_positions_for_selection = []
 var turn = Model.PieceColor.White
 	
 func white_turn():
@@ -58,7 +81,7 @@ func _process(delta: float) -> void:
 			else:
 				$PlacementPhaseUI/Piece.texture = null
 				$BattlePhaseAnnounce.visible = true
-				await get_tree().create_timer(2).timeout
+				await get_tree().create_timer(1).timeout
 				$BattlePhaseAnnounce.visible = false
 				phase = Phase.Battle
 				click.disconnect(placement)
@@ -67,9 +90,12 @@ func _process(delta: float) -> void:
 				click.connect(placement)
 			
 		Phase.Battle:
-			
 			$BattlePhaseUI.visible = true
 			$PlacementPhaseUI.visible = false
 			if !click.is_connected(battle):
 				click.connect(battle)
+			if turn == Model.PieceColor.Black:
+				await get_tree().create_timer(0.7).timeout
+				# AI moves
+				white_turn()
 			

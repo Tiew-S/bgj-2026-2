@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://5dwov2554snw"]
 
+[ext_resource type="Script" uid="uid://bb0s4dwqyawec" path="res://game.gd" id="1_7jktm"]
 [ext_resource type="PackedScene" uid="uid://dk6inxpib3f6a" path="res://square.tscn" id="1_80nbo"]
-[ext_resource type="Script" uid="uid://bb0s4dwqyawec" path="res://game.gd" id="1_feb5d"]
 [ext_resource type="Texture2D" uid="uid://df6gdtmr3r2fn" path="res://assets/king_w.png" id="3_feb5d"]
 [ext_resource type="Texture2D" uid="uid://cswj3wpstf30q" path="res://assets/knight_w.png" id="4_fc0e3"]
 [ext_resource type="Texture2D" uid="uid://bpsyul5uqh4jo" path="res://assets/battle_phase_announce.png" id="5_7jktm"]
@@ -44,7 +44,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-script = ExtResource("1_feb5d")
+script = ExtResource("1_7jktm")
 
 [node name="Bg" type="TextureRect" parent="." unique_id=975770036]
 layout_mode = 0
@@ -56,7 +56,7 @@ texture = SubResource("CanvasTexture_fc0e3")
 
 [node name="Board" type="Node2D" parent="." unique_id=1867965209]
 
-[node name="Square" parent="Board" unique_id=1862265064 instance=ExtResource("1_80nbo")]
+[node name="Square1" parent="Board" unique_id=1862265064 instance=ExtResource("1_80nbo")]
 x = 0
 
 [node name="Square2" parent="Board" unique_id=1835114732 instance=ExtResource("1_80nbo")]

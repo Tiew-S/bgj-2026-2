@@ -59,6 +59,85 @@ func get_black_piece_asset(type: PieceType):
 			return KNIGHT_B
 		PieceType.Queen:
 			return QUEEN_B
+			
+func is_in_board(pos: Vector2i):
+	if pos.x < 0:
+		return false
+	if pos.x > 10:
+		return false
+	if pos.y < 0:
+		return false
+	if pos.y > 10:
+		return false
+	return true
+			
+func get_legal_positions_for_piece_at(x: int, y: int):
+	var type = board[y][x].piece.type
+	var positions = []
+	match type:
+		PieceType.Rook:
+			for dir in [Vector2i.UP, Vector2i.DOWN,Vector2i.LEFT,Vector2i.RIGHT]:
+				for i in range(1, 11):
+					var pos = Vector2i(x, y) + i*dir
+					if !is_in_board(pos):
+						break
+					if !board[pos.y][pos.x].empty:
+						if (board[y][x].piece.color == \
+						board[pos.y][pos.x].piece.color):
+							break
+						else:
+							positions.append(pos)
+							break
+					positions.append(pos)
+		PieceType.Bishop:
+			for dir in [Vector2i(1, 1), Vector2i(-1, 1), Vector2i(1, -1), Vector2i(-1, -1)]:
+				for i in range(1, 11):
+					var pos = Vector2i(x, y) + i*dir
+					if !is_in_board(pos):
+						break
+					if !board[pos.y][pos.x].empty:
+						if (board[y][x].piece.color == \
+						board[pos.y][pos.x].piece.color):
+							break
+						else:
+							positions.append(pos)
+							break
+					positions.append(pos)
+		PieceType.Queen:
+			for dir in [Vector2i.UP, Vector2i.DOWN,Vector2i.LEFT,Vector2i.RIGHT,Vector2i(1, 1), Vector2i(-1, 1), Vector2i(1, -1), Vector2i(-1, -1)]:
+				for i in range(1, 11):
+					var pos = Vector2i(x, y) + i*dir
+					print(pos)
+					if !is_in_board(pos):
+						break
+					if !board[pos.y][pos.x].empty:
+						if (board[y][x].piece.color == \
+						board[pos.y][pos.x].piece.color):
+							break
+						else:
+							positions.append(pos)
+							break
+					positions.append(pos)
+					
+		PieceType.Knight:
+			for pos in [
+				Vector2i(2, 1),
+				Vector2i(-2, 1),
+				Vector2i(2, -1),
+				Vector2i(-2, -1),
+				Vector2i(1, 2),
+				Vector2i(-1, 2),
+				Vector2i(1, -2),
+				Vector2i(-1, -2),
+			]:
+				pos = Vector2i(x, y) + pos
+				if is_in_board(pos) && \
+				(board[pos.y][pos.x].empty || \
+				(board[pos.y][pos.x].piece.color != \
+				board[y][x].piece.color)):
+					positions.append(pos)
+	return positions
+					
 
 func _ready():
 	for x in range(11):
