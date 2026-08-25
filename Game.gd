@@ -38,6 +38,8 @@ func battle(x: int, y: int):
 	match turn:
 		Model.PieceColor.White:
 			if selection && legal_positions_for_selection.has(Vector2i(x, y)):
+				if !Model.board[y][x].empty && Model.board[y][x].piece.color == Model.PieceColor.Black:
+					enemy_pos = null
 				Model.board[y][x].empty = false
 				Model.board[selection.y][selection.x].empty = true
 				Model.board[y][x].piece = Model.board[selection.y][selection.x].piece
@@ -74,14 +76,35 @@ var stop = false
 var enemy_pos = null
 
 func ai_move_piece_on_enemy_pos():
-	print("1")
-	var target = Vector2i(1, 1)
+	var type = Model.board[enemy_pos.y][enemy_pos.x].piece.type
+	var values = []
+	var positions = Model.get_legal_positions_for_piece_at(enemy_pos.x, enemy_pos.y)
+	positions.shuffle()
+	for pos in positions:
+		#print(Model.board[pos.y][pos.x].inherent_ai_value)
+		var value = Model.board[pos.y][pos.x].inherent_ai_value[type]
+		if Model.board[pos.y][pos.x].piece != null:
+			match Model.board[pos.y][pos.x].piece.type:
+				Model.PieceType.Knight | Model.PieceType.Bishop:
+					value += 3
+				Model.PieceType.Rook:
+					value += 7
+				Model.PieceType.Queen:
+					value += 9
+		values.append(value)
+		
+	var max_value_i = 0
+	for value_i in range(len(values)):
+		if values[value_i] > values[max_value_i]:
+			max_value_i = value_i
+		
+	print(values)
+	var target = positions[max_value_i]
 	Model.board[target.y][target.x].empty = false
 	Model.board[target.y][target.x].piece = Model.board[enemy_pos.y][enemy_pos.x].piece
 	Model.board[enemy_pos.y][enemy_pos.x].empty = true
 	Model.board[enemy_pos.y][enemy_pos.x].piece = null
-	if Vector2i(enemy_pos.x, enemy_pos.y) == enemy_pos:
-		enemy_pos = target
+	enemy_pos = target
 
 	
 
@@ -105,6 +128,7 @@ func _process(delta: float) -> void:
 				$BattlePhaseAnnounce.visible = false
 				phase = Phase.Battle
 				var r_pos = Model.get_position_of_random_white_piece()
+
 				enemy_pos = r_pos
 				black_turn()
 				Model.board[r_pos.y][r_pos.x].piece.color = Model.PieceColor.Black
@@ -123,6 +147,17 @@ func _process(delta: float) -> void:
 				stop = true
 				await get_tree().create_timer(0.7).timeout
 				stop = false
-				ai_move_piece_on_enemy_pos()
-				white_turn()
+				if enemy_pos != null:
+					ai_move_piece_on_enemy_pos()
+					white_turn()
+				else:
+					var r_pos = Model.get_position_of_random_white_piece()
+					enemy_pos = r_pos
+
+					black_turn()
+					Model.board[r_pos.y][r_pos.x].piece.color = Model.PieceColor.Black
+			if turn == Model.PieceColor.White:
+				if !Model.get_all_white_pieces():
+					black_turn()
+				
 		

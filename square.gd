@@ -22,8 +22,7 @@ func _ready() -> void:
 var t = 0.0
 func _process(delta: float) -> void:
 	t += delta
-	self.data = Model.board[y][x]
-
+	self.data = Model.board[y][x]	
 	if data.empty:
 		$Piece.texture = null
 	else:

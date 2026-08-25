@@ -107,7 +107,7 @@ func get_legal_positions_for_piece_at(x: int, y: int):
 			for dir in [Vector2i.UP, Vector2i.DOWN,Vector2i.LEFT,Vector2i.RIGHT,Vector2i(1, 1), Vector2i(-1, 1), Vector2i(1, -1), Vector2i(-1, -1)]:
 				for i in range(1, 11):
 					var pos = Vector2i(x, y) + i*dir
-					print(pos)
+					#print(pos)
 					if !is_in_board(pos):
 						break
 					if !board[pos.y][pos.x].empty:
@@ -140,14 +140,15 @@ func get_legal_positions_for_piece_at(x: int, y: int):
 					
 
 func _ready():
-	for x in range(11):
+	for y in range(11):
 		board.append([])
-		for y in range(11):
+		for x in range(11):
 			var square: Square = Square.new()
 			square.empty = true
 			square.piece = null
 			
-			for piece in PieceType.values():
+			for piece in [PieceType.Rook, PieceType.Bishop, PieceType.Queen, PieceType.Knight]:
+				square.inherent_ai_value.set(piece, 0)
 				match piece:
 					PieceType.Rook:
 						if x >= 4 && x <= 6 || y >= 4 && y <= 6:
@@ -162,13 +163,13 @@ func _ready():
 						if x >= 4 && x <= 6 || y >= 4 && y <= 6 || abs(abs(x-5) - abs(y-5)) < 2:
 							square.inherent_ai_value.set(PieceType.Queen, 7)
 							
-							
+			#print(square.inherent_ai_value)
 			if x >= 4 && x <= 6 && y >= 4 && y <= 6:	
 				for key in square.inherent_ai_value.keys():
 					square.inherent_ai_value.set(key, square.inherent_ai_value.get(key) + 10)
-			board[x].append(square)
-
-func get_position_of_random_white_piece():
+			board[y].append(square)
+			
+func get_all_white_pieces():
 	var white_piece_positions = []
 	for y in range(11):
 		for x in range(11):
@@ -176,5 +177,8 @@ func get_position_of_random_white_piece():
 				continue
 			if board[y][x].piece.color == PieceColor.White:
 				white_piece_positions.append(Vector2i(x, y))
-				
+	return white_piece_positions
+	
+func get_position_of_random_white_piece():
+	var white_piece_positions  = get_all_white_pieces()
 	return white_piece_positions.pick_random()
