@@ -27,7 +27,8 @@ func _process(delta: float) -> void:
 	if data.empty:
 		$Piece.texture = null
 	else:
-		$Piece.texture = data.piece.get_asset()
+		if data.piece != null:
+			$Piece.texture = data.piece.get_asset()
 		
 	if get_parent().get_parent().selection == Vector2i(x, y):
 		$Piece.rotation = move_toward($Piece.rotation, -0.3, delta * 5)
@@ -39,4 +40,5 @@ func _process(delta: float) -> void:
 		$Piece.scale = Vector2.ONE
 	
 	$TileMarker.modulate.a = move_toward($TileMarker.modulate.a, float(get_parent().get_parent().legal_positions_for_selection.has(Vector2i(x, y))), 20*delta)
-	
+	$DebugData.text = "Empty: " + str(data.empty) + "\n" +\
+					  "Piece: " + str(data.piece.type if data.piece != null else "null") + "\n"

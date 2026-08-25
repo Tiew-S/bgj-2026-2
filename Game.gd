@@ -69,9 +69,27 @@ func white_turn():
 func black_turn():
 	selection = null
 	turn = Model.PieceColor.Black
+	
+var stop = false
+var enemy_pos = null
+
+func ai_move_piece_on_enemy_pos():
+	print("1")
+	var target = Vector2i(1, 1)
+	Model.board[target.y][target.x].empty = false
+	Model.board[target.y][target.x].piece = Model.board[enemy_pos.y][enemy_pos.x].piece
+	Model.board[enemy_pos.y][enemy_pos.x].empty = true
+	Model.board[enemy_pos.y][enemy_pos.x].piece = null
+	if Vector2i(enemy_pos.x, enemy_pos.y) == enemy_pos:
+		enemy_pos = target
+
+	
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:
+	#print(Model.board[0][0].empty)
+	if stop:
+		return
 	match phase:
 		Phase.Placement:
 			$BattlePhaseUI.visible = false
@@ -81,10 +99,17 @@ func _process(delta: float) -> void:
 			else:
 				$PlacementPhaseUI/Piece.texture = null
 				$BattlePhaseAnnounce.visible = true
+				stop = true
 				await get_tree().create_timer(1).timeout
+				stop = false
 				$BattlePhaseAnnounce.visible = false
 				phase = Phase.Battle
+				var r_pos = Model.get_position_of_random_white_piece()
+				enemy_pos = r_pos
+				black_turn()
+				Model.board[r_pos.y][r_pos.x].piece.color = Model.PieceColor.Black
 				click.disconnect(placement)
+				
 			
 			if !click.is_connected(placement):
 				click.connect(placement)
@@ -95,7 +120,9 @@ func _process(delta: float) -> void:
 			if !click.is_connected(battle):
 				click.connect(battle)
 			if turn == Model.PieceColor.Black:
+				stop = true
 				await get_tree().create_timer(0.7).timeout
-				# AI moves
+				stop = false
+				ai_move_piece_on_enemy_pos()
 				white_turn()
-			
+		

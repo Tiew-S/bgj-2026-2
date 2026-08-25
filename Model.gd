@@ -167,3 +167,14 @@ func _ready():
 				for key in square.inherent_ai_value.keys():
 					square.inherent_ai_value.set(key, square.inherent_ai_value.get(key) + 10)
 			board[x].append(square)
+
+func get_position_of_random_white_piece():
+	var white_piece_positions = []
+	for y in range(11):
+		for x in range(11):
+			if board[y][x].empty:
+				continue
+			if board[y][x].piece.color == PieceColor.White:
+				white_piece_positions.append(Vector2i(x, y))
+				
+	return white_piece_positions.pick_random()
