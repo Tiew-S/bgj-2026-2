@@ -27,6 +27,7 @@ func placement(x: int, y: int):
 		Model.board[y][x].piece = Model.Piece.new()
 		Model.board[y][x].piece.color = Model.PieceColor.White
 		Model.board[y][x].piece.type = court.pop_front()
+		
 		$PlacementPhaseUI/Piece.scale *= 0.95
 		
 func get_square_at(x: int, y: int):
@@ -98,7 +99,7 @@ func ai_move_piece_on_enemy_pos():
 		if values[value_i] > values[max_value_i]:
 			max_value_i = value_i
 		
-	print(values)
+	#print(values)
 	var target = positions[max_value_i]
 	Model.board[target.y][target.x].empty = false
 	Model.board[target.y][target.x].piece = Model.board[enemy_pos.y][enemy_pos.x].piece

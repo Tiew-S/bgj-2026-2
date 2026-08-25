@@ -13,7 +13,7 @@ enum PieceColor {
 }	
 
 class Piece:
-	var type: PieceType;
+	var type: Model.PieceType;
 	var color: PieceColor;
 	
 	func get_asset():
