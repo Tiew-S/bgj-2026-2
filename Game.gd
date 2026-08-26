@@ -22,16 +22,21 @@ var court = [
 signal click(x, y)
 
 func placement(x: int, y: int):
-	if Model.board[y][x].empty && len(court):
-		Model.board[y][x].empty = false
-		Model.board[y][x].piece = Model.Piece.new()
-		Model.board[y][x].piece.color = Model.PieceColor.White
-		Model.board[y][x].piece.type = court.pop_front()
-		
-		$PlacementPhaseUI/Piece.scale *= 0.95
+	if len(court):
+		if Model.board[y][x].empty:
+			Model.board[y][x].empty = false
+			Model.board[y][x].piece = Model.Piece.new()
+			Model.board[y][x].piece.color = Model.PieceColor.White
+			Model.board[y][x].piece.type = court.pop_front()
+			$PlacementPhaseUI/Piece.scale -= Vector2(0.05, 0.05)
+		else:   
+			Model.board[y][x].empty = true
+			court.push_back(Model.board[y][x].piece.type)
+			Model.board[y][x].piece = null
+			$PlacementPhaseUI/Piece.scale += Vector2(0.05, 0.05)
 		
 func get_square_at(x: int, y: int):
-	return $Board.get_node("Square" + str(x*11 + y + 1))
+	return $Board.get_node("Square" + str(y*11 + x + 1))
 		
 		
 	
@@ -45,6 +50,7 @@ func battle(x: int, y: int):
 				Model.board[selection.y][selection.x].empty = true
 				Model.board[y][x].piece = Model.board[selection.y][selection.x].piece
 				Model.board[selection.y][selection.x].piece = null
+				get_square_at(x, y).animate_from_tile_at(selection.x, selection.y)
 				selection = null
 				black_turn()
 			else:
@@ -105,6 +111,7 @@ func ai_move_piece_on_enemy_pos():
 	Model.board[target.y][target.x].piece = Model.board[enemy_pos.y][enemy_pos.x].piece
 	Model.board[enemy_pos.y][enemy_pos.x].empty = true
 	Model.board[enemy_pos.y][enemy_pos.x].piece = null
+	get_square_at(target.x, target.y).animate_from_tile_at(enemy_pos.x, enemy_pos.y)
 	enemy_pos = target
 
 	
@@ -134,7 +141,7 @@ func _process(delta: float) -> void:
 				black_turn()
 				Model.board[r_pos.y][r_pos.x].piece.color = Model.PieceColor.Black
 				click.disconnect(placement)
-				
+				get_square_at(r_pos.x, r_pos.y).spin()
 			
 			if !click.is_connected(placement):
 				click.connect(placement)
@@ -154,7 +161,7 @@ func _process(delta: float) -> void:
 				else:
 					var r_pos = Model.get_position_of_random_white_piece()
 					enemy_pos = r_pos
-
+					get_square_at(r_pos.x, r_pos.y).spin()
 					black_turn()
 					Model.board[r_pos.y][r_pos.x].piece.color = Model.PieceColor.Black
 			if turn == Model.PieceColor.White:
