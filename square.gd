@@ -5,9 +5,12 @@ extends Button
 @export var y: int
 @export var kings_neighbor: bool
 var data: Model.Square
+var piece_position_offset = Vector2.ZERO
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
+	if name != "Square" + str(y*11 + x + 1):
+		print(name, "  ", x, " ", y)
 	if (x + y) % 2 == 1:
 		$Tile.modulate.b = 0.8
 		$Tile.modulate.r = 0.8
@@ -18,6 +21,12 @@ func _ready() -> void:
 		$Tile.modulate.b = 0.55
 		
 	self.pressed.connect(func(): get_parent().get_parent().click.emit(x, y))
+	
+func spin():
+	$Piece.rotation = 2 * PI
+	
+func animate_from_tile_at(x: int, y: int):
+	piece_position_offset = get_parent().get_parent().get_square_at(x, y).global_position - global_position
 
 
 var t = 0.0
@@ -28,18 +37,22 @@ func _process(delta: float) -> void:
 		$Piece.texture = null
 	else:
 		$Piece.texture = data.piece.get_asset()
-
-
+		
+	piece_position_offset *= 1 - 30*delta
+	
+	$Piece.position = piece_position_offset + Vector2(48, 48)
+	
 	if get_parent().get_parent().selection == Vector2i(x, y):
 		$Piece.rotation = move_toward($Piece.rotation, -0.3, delta * 5)
 		$Piece.offset.y = move_toward($Piece.offset.y, -20, delta * 300)
 		$Piece.scale = Vector2((sin(5*t) / 20 + 1.2), (cos(5*t) / 20 + 1.2))
 	else:
-		$Piece.offset.y = move_toward($Piece.offset.y, 0, delta * 300)
-		$Piece.rotation = move_toward($Piece.rotation, 0, delta * 5)
-		$Piece.scale = Vector2.ONE
-		
-
+		if $Piece.offset.y != 0:
+			$Piece.offset.y = move_toward($Piece.offset.y, 0, delta * 300)
+			$Piece.rotation = move_toward($Piece.rotation, 0, delta * 5)
+			$Piece.scale = Vector2.ONE
+		else:
+			$Piece.rotation = move_toward($Piece.rotation, 0, delta * 30)
 	$TileMarker.modulate.a = move_toward($TileMarker.modulate.a, float(get_parent().get_parent().legal_positions_for_selection.has(Vector2i(x, y))), 20*delta)
 	$DebugData.text = "Empty: " + str(data.empty) + "\n" +\
 					  "Piece: " + str(data.piece.type if data.piece != null else "null") + "\n"
