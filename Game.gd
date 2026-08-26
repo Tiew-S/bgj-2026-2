@@ -48,11 +48,13 @@ func get_square_at(x: int, y: int):
 		
 	
 func battle(x: int, y: int):
+	print(x, y, legal_positions_for_selection, selection)
 	if game_over:
 		return
 	match turn:
 		Model.PieceColor.White:
-			if selection && legal_positions_for_selection.has(Vector2i(x, y)):
+			if selection != null && legal_positions_for_selection.has(Vector2i(x, y)):
+				print("hey")
 				if !Model.board[y][x].empty && Model.board[y][x].piece.color == Model.PieceColor.Black:
 					enemy_pos = null
 				Model.board[y][x].empty = false
@@ -125,6 +127,7 @@ func ai_move_piece_on_enemy_pos():
 	Model.board[enemy_pos.y][enemy_pos.x].piece = null
 	get_square_at(target.x, target.y).animate_from_tile_at(enemy_pos.x, enemy_pos.y)
 	enemy_pos = target
+	$Slide.play()
 
 
 func replace_enemy():
@@ -140,6 +143,7 @@ func replace_enemy():
 func _process(delta: float) -> void:
 	#print(Model.board[0][0].empty)
 	if game_over:
+		AudioServer.set_bus_effect_enabled(AudioServer.get_bus_index("Music"), 0, true)
 		time_since_game_over += delta
 		$KingImage.position = Vector2(529, 529 - 250) + Vector2(time_since_game_over * 500, ((time_since_game_over - 0.5)**2) * 1000)
 		$KingImage.rotation = time_since_game_over * 20
@@ -188,6 +192,8 @@ func _process(delta: float) -> void:
 							$Camera2D.trauma = 5
 							game_over = true
 							$GameOver.play()
+						else:
+							$Hit.play()
 					white_turn()
 				else:
 					replace_enemy()
@@ -196,4 +202,5 @@ func _process(delta: float) -> void:
 				if !Model.get_all_white_pieces():
 					black_turn()
 				
-		
+func _exit_tree() -> void:
+	AudioServer.set_bus_effect_enabled(AudioServer.get_bus_index("Music"), 0, false)

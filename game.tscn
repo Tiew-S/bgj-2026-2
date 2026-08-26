@@ -14,6 +14,8 @@
 [ext_resource type="AudioStream" uid="uid://dd8m3sqydon7t" path="res://audio/pick_up.wav" id="12_iotsf"]
 [ext_resource type="AudioStream" uid="uid://dpp1j16jd4a7" path="res://audio/game_over.wav" id="12_lc2xo"]
 [ext_resource type="AudioStream" uid="uid://qsmcykpswf7i" path="res://audio/change.wav" id="13_215e1"]
+[ext_resource type="AudioStream" uid="uid://kh4m3gl80bws" path="res://audio/slide.wav" id="14_7sc4i"]
+[ext_resource type="AudioStream" uid="uid://dn1n4mtw1p56k" path="res://audio/hit.wav" id="16_80cx4"]
 
 [sub_resource type="Curve" id="Curve_iotsf"]
 _data = [Vector2(0.022522524, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
@@ -778,12 +780,21 @@ stream = ExtResource("13_215e1")
 volume_db = 15.305
 bus = &"SFX"
 
-[node name="Camera2D" type="Camera2D" parent="." unique_id=1658518788]
-position = Vector2(792, 528)
-scale = Vector2(1.205, 1.205)
-script = SubResource("GDScript_j5wjh")
+[node name="Slide" type="AudioStreamPlayer" parent="." unique_id=196849360]
+stream = ExtResource("14_7sc4i")
+volume_db = 4.865
+bus = &"SFX"
 
 [node name="PickUpPiece" type="AudioStreamPlayer" parent="." unique_id=100427104]
 stream = ExtResource("12_iotsf")
 volume_db = 10.553
 bus = &"SFX"
+
+[node name="Hit" type="AudioStreamPlayer" parent="." unique_id=151325643]
+stream = ExtResource("16_80cx4")
+volume_db = 22.694
+
+[node name="Camera2D" type="Camera2D" parent="." unique_id=1658518788]
+position = Vector2(792, 528)
+scale = Vector2(1.205, 1.205)
+script = SubResource("GDScript_j5wjh")
