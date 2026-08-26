@@ -2,8 +2,14 @@
 
 [ext_resource type="Script" uid="uid://6irbr6w54m7m" path="res://main.gd" id="1_ig7tw"]
 [ext_resource type="PackedScene" uid="uid://5dwov2554snw" path="res://game.tscn" id="2_0xm2m"]
+[ext_resource type="AudioStream" uid="uid://bwg4cufeikkj2" path="res://audio/bgj-2026-2.wav" id="3_h2yge"]
 
 [node name="Main" type="Node2D" unique_id=608913938]
 script = ExtResource("1_ig7tw")
 
 [node name="Game" parent="." unique_id=1141106687 instance=ExtResource("2_0xm2m")]
+
+[node name="Music" type="AudioStreamPlayer" parent="." unique_id=1282388063]
+stream = ExtResource("3_h2yge")
+autoplay = true
+bus = &"Music"

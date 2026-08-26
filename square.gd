@@ -19,6 +19,7 @@ func _ready() -> void:
 		
 	self.pressed.connect(func(): get_parent().get_parent().click.emit(x, y))
 
+
 var t = 0.0
 func _process(delta: float) -> void:
 	t += delta
@@ -37,6 +38,7 @@ func _process(delta: float) -> void:
 		$Piece.offset.y = move_toward($Piece.offset.y, 0, delta * 300)
 		$Piece.rotation = move_toward($Piece.rotation, 0, delta * 5)
 		$Piece.scale = Vector2.ONE
+		
 
 	$TileMarker.modulate.a = move_toward($TileMarker.modulate.a, float(get_parent().get_parent().legal_positions_for_selection.has(Vector2i(x, y))), 20*delta)
 	$DebugData.text = "Empty: " + str(data.empty) + "\n" +\

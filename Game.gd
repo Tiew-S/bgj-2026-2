@@ -22,12 +22,12 @@ var court = [
 signal click(x, y)
 
 func placement(x: int, y: int):
+	$PickUp.play()
 	if Model.board[y][x].empty && len(court):
 		Model.board[y][x].empty = false
 		Model.board[y][x].piece = Model.Piece.new()
 		Model.board[y][x].piece.color = Model.PieceColor.White
 		Model.board[y][x].piece.type = court.pop_front()
-		
 		$PlacementPhaseUI/Piece.scale *= 0.95
 		
 func get_square_at(x: int, y: int):
@@ -45,6 +45,7 @@ func battle(x: int, y: int):
 				Model.board[selection.y][selection.x].empty = true
 				Model.board[y][x].piece = Model.board[selection.y][selection.x].piece
 				Model.board[selection.y][selection.x].piece = null
+				
 				selection = null
 				black_turn()
 			else:

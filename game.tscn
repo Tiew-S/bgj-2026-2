@@ -1,10 +1,11 @@
 [gd_scene format=3 uid="uid://5dwov2554snw"]
 
-[ext_resource type="Script" uid="uid://bb0s4dwqyawec" path="res://game.gd" id="1_7jktm"]
+[ext_resource type="Script" uid="uid://c1rcri71aites" path="res://game.gd" id="1_7jktm"]
 [ext_resource type="PackedScene" uid="uid://dk6inxpib3f6a" path="res://square.tscn" id="1_80nbo"]
 [ext_resource type="Texture2D" uid="uid://df6gdtmr3r2fn" path="res://assets/king_w.png" id="3_feb5d"]
 [ext_resource type="Texture2D" uid="uid://cswj3wpstf30q" path="res://assets/knight_w.png" id="4_fc0e3"]
 [ext_resource type="Texture2D" uid="uid://bpsyul5uqh4jo" path="res://assets/battle_phase_announce.png" id="5_7jktm"]
+[ext_resource type="AudioStream" uid="uid://d1nbgmxi055nw" path="res://audio/pick_up.wav" id="6_ryrav"]
 
 [sub_resource type="CanvasTexture" id="CanvasTexture_fc0e3"]
 
@@ -996,3 +997,8 @@ position = Vector2(1320, 528)
 scale = Vector2(1.0000002, 1)
 texture = ExtResource("5_7jktm")
 script = SubResource("GDScript_ryrav")
+
+[node name="PickUp" type="AudioStreamPlayer" parent="." unique_id=945501372]
+stream = ExtResource("6_ryrav")
+volume_db = 24.0
+bus = &"SFX"
