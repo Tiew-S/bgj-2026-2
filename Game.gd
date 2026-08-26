@@ -28,8 +28,8 @@ signal click(x, y)
 
 func placement(x: int, y: int):
 	if len(court):
-		$PlacePiece.play()
 		if Model.board[y][x].empty:
+			$PlacePiece.play()
 			Model.board[y][x].empty = false
 			Model.board[y][x].piece = Model.Piece.new()
 			Model.board[y][x].piece.color = Model.PieceColor.White
@@ -37,6 +37,7 @@ func placement(x: int, y: int):
 			get_square_at(x, y).pulse()
 			$PlacementPhaseUI/Piece.scale -= Vector2(0.05, 0.05)
 		else:   
+			$PickUpPiece.play()
 			Model.board[y][x].empty = true
 			court.push_back(Model.board[y][x].piece.type)
 			Model.board[y][x].piece = null
@@ -48,13 +49,11 @@ func get_square_at(x: int, y: int):
 		
 	
 func battle(x: int, y: int):
-	print(x, y, legal_positions_for_selection, selection)
 	if game_over:
 		return
 	match turn:
 		Model.PieceColor.White:
 			if selection != null && legal_positions_for_selection.has(Vector2i(x, y)):
-				print("hey")
 				if !Model.board[y][x].empty && Model.board[y][x].piece.color == Model.PieceColor.Black:
 					enemy_pos = null
 				Model.board[y][x].empty = false
