@@ -1,0 +1,16 @@
+info face=calligro-custom size=12 unicode=1 bold=0 italic=0 stretchH=100 aa=100 padding=0,0,0,0 spacing=1,1
+common lineHeight=96 base=20 scaleW=500 scaleH=500 pages=1
+page id=0 file=bgj-2026-2-font.png
+chars count=11
+char id=32 x=0 y=0 width=94 height=94 xoffset=0 yoffset=0 xadvance=94 page=0 chnl=15
+char id=48 x=94 y=0 width=94 height=94 xoffset=0 yoffset=0 xadvance=94 page=0 chnl=15
+char id=49 x=188 y=0 width=94 height=94 xoffset=0 yoffset=0 xadvance=94 page=0 chnl=15
+char id=50 x=282 y=0 width=94 height=94 xoffset=0 yoffset=0 xadvance=94 page=0 chnl=15
+char id=51 x=376 y=0 width=94 height=94 xoffset=0 yoffset=0 xadvance=94 page=0 chnl=15
+char id=52 x=0 y=94 width=94 height=94 xoffset=0 yoffset=0 xadvance=94 page=0 chnl=15
+char id=53 x=94 y=94 width=94 height=94 xoffset=0 yoffset=0 xadvance=94 page=0 chnl=15
+char id=54 x=188 y=94 width=94 height=94 xoffset=0 yoffset=0 xadvance=94 page=0 chnl=15
+char id=55 x=282 y=94 width=94 height=94 xoffset=0 yoffset=0 xadvance=94 page=0 chnl=15
+char id=56 x=376 y=94 width=94 height=94 xoffset=0 yoffset=0 xadvance=94 page=0 chnl=15
+char id=57 x=0 y=188 width=94 height=94 xoffset=0 yoffset=0 xadvance=94 page=0 chnl=15
+kernings count=0

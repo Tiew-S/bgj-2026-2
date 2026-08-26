@@ -4,14 +4,19 @@
 [ext_resource type="Script" uid="uid://dbck0ughnyu84" path="res://square.gd" id="2_xncbd"]
 [ext_resource type="Texture2D" uid="uid://dxdannkv3kur8" path="res://assets/tile_marker.png" id="3_xncbd"]
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_xncbd"]
+size = Vector2(96, 96)
+
 [sub_resource type="LabelSettings" id="LabelSettings_xncbd"]
 font_color = Color(0.78431374, 0, 0.5528016, 1)
 
-[node name="Square" type="Button" unique_id=1257545969]
-offset_right = 96.0
-offset_bottom = 96.0
+[node name="Square" type="Area2D" unique_id=1319096767]
 script = ExtResource("2_xncbd")
 x = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1329540838]
+position = Vector2(48, 48)
+shape = SubResource("RectangleShape2D_xncbd")
 
 [node name="Tile" type="Sprite2D" parent="." unique_id=986875055]
 position = Vector2(48, 48)
@@ -28,7 +33,6 @@ texture = ExtResource("3_xncbd")
 [node name="DebugData" type="Label" parent="." unique_id=1579751161]
 visible = false
 z_index = 1000
-layout_mode = 0
 offset_right = 1.0
 offset_bottom = 23.0
 label_settings = SubResource("LabelSettings_xncbd")

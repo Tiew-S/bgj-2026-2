@@ -137,6 +137,12 @@ func get_legal_positions_for_piece_at(x: int, y: int):
 				board[y][x].piece.color)):
 					positions.append(pos)
 	return positions
+	
+func reset_board():
+	for row in board:
+		for square in row:
+			square.empty = true
+			square.piece = null
 					
 
 func _ready():
@@ -182,3 +188,6 @@ func get_all_white_pieces():
 func get_position_of_random_white_piece():
 	var white_piece_positions  = get_all_white_pieces()
 	return white_piece_positions.pick_random()
+	
+func main():
+	get_parent().get_node("Main")

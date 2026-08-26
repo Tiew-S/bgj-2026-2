@@ -1,0 +1,17 @@
+[remap]
+
+importer="font_data_bmfont"
+type="FontFile"
+uid="uid://bkr46yajmpk5a"
+path="res://.godot/imported/bgj-2026-2-font.fnt-83005539075168a4bc85e3ca3ef09eb8.fontdata"
+
+[deps]
+
+source_file="res://bgj-2026-2-font.fnt"
+dest_files=["res://.godot/imported/bgj-2026-2-font.fnt-83005539075168a4bc85e3ca3ef09eb8.fontdata"]
+
+[params]
+
+fallbacks=[]
+compress=true
+scaling_mode=2

@@ -5,6 +5,11 @@ enum Phase {
 	Battle
 }
 
+var health = 3
+var score = 0
+var game_over = false
+var time_since_game_over = 0.0
+
 var phase = Phase.Placement;
 var court = [
 	Model.PieceType.Rook,
@@ -23,11 +28,13 @@ signal click(x, y)
 
 func placement(x: int, y: int):
 	if len(court):
+		$PlacePiece.play()
 		if Model.board[y][x].empty:
 			Model.board[y][x].empty = false
 			Model.board[y][x].piece = Model.Piece.new()
 			Model.board[y][x].piece.color = Model.PieceColor.White
 			Model.board[y][x].piece.type = court.pop_front()
+			get_square_at(x, y).pulse()
 			$PlacementPhaseUI/Piece.scale -= Vector2(0.05, 0.05)
 		else:   
 			Model.board[y][x].empty = true
@@ -41,6 +48,8 @@ func get_square_at(x: int, y: int):
 		
 	
 func battle(x: int, y: int):
+	if game_over:
+		return
 	match turn:
 		Model.PieceColor.White:
 			if selection && legal_positions_for_selection.has(Vector2i(x, y)):
@@ -50,10 +59,14 @@ func battle(x: int, y: int):
 				Model.board[selection.y][selection.x].empty = true
 				Model.board[y][x].piece = Model.board[selection.y][selection.x].piece
 				Model.board[selection.y][selection.x].piece = null
+				get_square_at(x, y).animate_from_tile_at(selection.x, selection.y)
 				selection = null
+				score += 1
+				$PlacePiece.play()
 				black_turn()
 			else:
 				if !Model.board[y][x].empty && Model.board[y][x].piece.color == Model.PieceColor.White && Vector2i(x, y) != selection:
+					$PickUpPiece.play()
 					selection = Vector2i(x, y)
 				else:
 					selection = null
@@ -113,15 +126,33 @@ func ai_move_piece_on_enemy_pos():
 	get_square_at(target.x, target.y).animate_from_tile_at(enemy_pos.x, enemy_pos.y)
 	enemy_pos = target
 
+
+func replace_enemy():
+	var r_pos = Model.get_position_of_random_white_piece()
 	
+	enemy_pos = r_pos
+	black_turn()
+	Model.board[r_pos.y][r_pos.x].piece.color = Model.PieceColor.Black
+	$Change.play()
+	get_square_at(r_pos.x, r_pos.y).spin()
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:
 	#print(Model.board[0][0].empty)
+	if game_over:
+		time_since_game_over += delta
+		$KingImage.position = Vector2(529, 529 - 250) + Vector2(time_since_game_over * 500, ((time_since_game_over - 0.5)**2) * 1000)
+		$KingImage.rotation = time_since_game_over * 20
+		
+		
+	$KingImage/Smoke.emitting = game_over
+		
 	if stop:
 		return
 	match phase:
 		Phase.Placement:
+			if !click.is_connected(placement):
+				click.connect(placement)
 			$BattlePhaseUI.visible = false
 			$PlacementPhaseUI.visible = true
 			if len(court) > 0:
@@ -134,16 +165,10 @@ func _process(delta: float) -> void:
 				stop = false
 				$BattlePhaseAnnounce.visible = false
 				phase = Phase.Battle
-				var r_pos = Model.get_position_of_random_white_piece()
-
-				enemy_pos = r_pos
-				black_turn()
-				Model.board[r_pos.y][r_pos.x].piece.color = Model.PieceColor.Black
+				replace_enemy()
 				click.disconnect(placement)
-				get_square_at(r_pos.x, r_pos.y).spin()
 			
-			if !click.is_connected(placement):
-				click.connect(placement)
+
 			
 		Phase.Battle:
 			$BattlePhaseUI.visible = true
@@ -156,13 +181,17 @@ func _process(delta: float) -> void:
 				stop = false
 				if enemy_pos != null:
 					ai_move_piece_on_enemy_pos()
+					if enemy_pos.x >= 4 && enemy_pos.y >= 4 && enemy_pos.x <= 6 && enemy_pos.y <= 6:
+						health -= 1
+						$Camera2D.trauma = 3
+						if health == 0:
+							$Camera2D.trauma = 5
+							game_over = true
+							$GameOver.play()
 					white_turn()
 				else:
-					var r_pos = Model.get_position_of_random_white_piece()
-					enemy_pos = r_pos
-					get_square_at(r_pos.x, r_pos.y).spin()
-					black_turn()
-					Model.board[r_pos.y][r_pos.x].piece.color = Model.PieceColor.Black
+					replace_enemy()
+					
 			if turn == Model.PieceColor.White:
 				if !Model.get_all_white_pieces():
 					black_turn()

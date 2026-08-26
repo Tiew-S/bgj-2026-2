@@ -1,4 +1,4 @@
-extends Button
+extends Area2D
 
 
 @export var x: int
@@ -20,13 +20,17 @@ func _ready() -> void:
 		$Tile.modulate.g = 0.52
 		$Tile.modulate.b = 0.55
 		
-	self.pressed.connect(func(): get_parent().get_parent().click.emit(x, y))
+	#self.pressed.connect(func(): get_parent().get_parent().click.emit(x, y))
 	
 func spin():
 	$Piece.rotation = 2 * PI
 	
+func pulse():
+	$Piece.scale = Vector2(1.3, 1.3)
+	
 func animate_from_tile_at(x: int, y: int):
 	piece_position_offset = get_parent().get_parent().get_square_at(x, y).global_position - global_position
+	get_parent().get_parent().get_node("Camera2D").anim_offset = -piece_position_offset / 5
 
 
 var t = 0.0
@@ -52,7 +56,22 @@ func _process(delta: float) -> void:
 			$Piece.rotation = move_toward($Piece.rotation, 0, delta * 5)
 			$Piece.scale = Vector2.ONE
 		else:
+			$Piece.scale.x = move_toward($Piece.scale.x, 1, delta * 10)
+			$Piece.scale.y = move_toward($Piece.scale.y, 1, delta * 10)
 			$Piece.rotation = move_toward($Piece.rotation, 0, delta * 30)
 	$TileMarker.modulate.a = move_toward($TileMarker.modulate.a, float(get_parent().get_parent().legal_positions_for_selection.has(Vector2i(x, y))), 20*delta)
 	$DebugData.text = "Empty: " + str(data.empty) + "\n" +\
 					  "Piece: " + str(data.piece.type if data.piece != null else "null") + "\n"
+
+
+func _input(event):
+	if event == null:
+		return
+	if event is InputEventMouseButton:
+		event = event as InputEventMouseButton
+		if event.button_index == MOUSE_BUTTON_LEFT && event.pressed:
+			var r = (event.global_position - global_position)
+
+			if r.x < 96 && r.y < 96 && r.x >= 0 && r.y >= 0:
+				#print(r, x, y)
+				get_parent().get_parent().click.emit(x, y)
