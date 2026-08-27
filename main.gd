@@ -1,19 +1,16 @@
 extends Node2D
 
-signal restart_game
-
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	$FadeScreen.visible = true
 	$FadeScreen.modulate.a = 0
-	$Button.pressed.connect(_on_restart_game)
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:
 	pass
 
 
-func _on_restart_game() -> void:
+func restart_game() -> void:
 	await create_tween().bind_node($FadeScreen)\
 		.tween_property($FadeScreen, "modulate", Color.WHITE, 0.3).finished
 	var game = $Game

@@ -9,20 +9,6 @@
 [node name="Main" type="Node2D" unique_id=608913938]
 script = ExtResource("1_ig7tw")
 
-[node name="Bg" type="TextureRect" parent="." unique_id=577246127]
-offset_left = -5067.0
-offset_top = -5273.0
-offset_right = 4933.0
-offset_bottom = 4727.0
-texture = SubResource("CanvasTexture_h2yge")
-
-[node name="Game" parent="." unique_id=1141106687 instance=ExtResource("2_0xm2m")]
-
-[node name="Music" type="AudioStreamPlayer" parent="." unique_id=1282388063]
-stream = ExtResource("3_h2yge")
-autoplay = true
-bus = &"Music"
-
 [node name="FadeScreen" type="TextureRect" parent="." unique_id=1475789254]
 visible = false
 z_index = 100
@@ -32,9 +18,22 @@ offset_right = 4933.0
 offset_bottom = 4727.0
 texture = SubResource("CanvasTexture_h2yge")
 
-[node name="Button" type="Button" parent="." unique_id=1509253534]
-offset_right = 8.0
-offset_bottom = 8.0
-text = "Restart game"
+[node name="Bg" type="TextureRect" parent="." unique_id=577246127]
+offset_left = -5067.0
+offset_top = -5273.0
+offset_right = 4933.0
+offset_bottom = 4727.0
+texture = SubResource("CanvasTexture_h2yge")
 
-[connection signal="restart_game" from="." to="." method="_on_restart_game"]
+[node name="Game" parent="." unique_id=1141106687 instance=ExtResource("2_0xm2m")]
+anchors_preset = 0
+anchor_right = 0.0
+anchor_bottom = 0.0
+offset_right = 1056.0
+offset_bottom = 1056.0
+grow_horizontal = 1
+grow_vertical = 1
+
+[node name="Music" type="AudioStreamPlayer" parent="." unique_id=1282388063]
+stream = ExtResource("3_h2yge")
+autoplay = true

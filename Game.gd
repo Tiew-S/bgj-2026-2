@@ -29,7 +29,7 @@ signal click(x, y)
 func placement(x: int, y: int):
 	if len(court):
 		if Model.board[y][x].empty:
-			$PlacePiece.play()
+			$Sounds/PlacePiece.play()
 			Model.board[y][x].empty = false
 			Model.board[y][x].piece = Model.Piece.new()
 			Model.board[y][x].piece.color = Model.PieceColor.White
@@ -37,7 +37,7 @@ func placement(x: int, y: int):
 			get_square_at(x, y).pulse()
 			$PlacementPhaseUI/Piece.scale -= Vector2(0.05, 0.05)
 		else:   
-			$PickUpPiece.play()
+			$Sounds/PickUpPiece.play()
 			Model.board[y][x].empty = true
 			court.push_back(Model.board[y][x].piece.type)
 			Model.board[y][x].piece = null
@@ -63,11 +63,11 @@ func battle(x: int, y: int):
 				get_square_at(x, y).animate_from_tile_at(selection.x, selection.y)
 				selection = null
 				score += 1
-				$PlacePiece.play()
+				$Sounds/PlacePiece.play()
 				black_turn()
 			else:
 				if !Model.board[y][x].empty && Model.board[y][x].piece.color == Model.PieceColor.White && Vector2i(x, y) != selection:
-					$PickUpPiece.play()
+					$Sounds/PickUpPiece.play()
 					selection = Vector2i(x, y)
 				else:
 					selection = null
@@ -126,7 +126,7 @@ func ai_move_piece_on_enemy_pos():
 	Model.board[enemy_pos.y][enemy_pos.x].piece = null
 	get_square_at(target.x, target.y).animate_from_tile_at(enemy_pos.x, enemy_pos.y)
 	enemy_pos = target
-	$Slide.play()
+	$Sounds/Slide.play()
 
 
 func replace_enemy():
@@ -135,20 +135,29 @@ func replace_enemy():
 	enemy_pos = r_pos
 	black_turn()
 	Model.board[r_pos.y][r_pos.x].piece.color = Model.PieceColor.Black
-	$Change.play()
+	$Sounds/Change.play()
 	get_square_at(r_pos.x, r_pos.y).spin()
+	
+func show_ui(ui: Control):
+	ui.visible = true
+	#ui.process_mode = Node.PROCESS_MODE_INHERIT
+
+func hide_ui(ui: Control):
+	ui.visible = false
+	#ui.process_mode = Node.PROCESS_MODE_DISABLED
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:
 	#print(Model.board[0][0].empty)
 	if game_over:
+		hide_ui($BattlePhaseUI)
+		show_ui($GameOverUI)
 		AudioServer.set_bus_effect_enabled(AudioServer.get_bus_index("Music"), 0, true)
 		time_since_game_over += delta
 		$KingImage.position = Vector2(529, 529 - 250) + Vector2(time_since_game_over * 500, ((time_since_game_over - 0.5)**2) * 1000)
 		$KingImage.rotation = time_since_game_over * 20
-		
-		
-	$KingImage/Smoke.emitting = game_over
+		$KingImage/Smoke.emitting = true
+		return
 		
 	if stop:
 		return
@@ -156,8 +165,8 @@ func _process(delta: float) -> void:
 		Phase.Placement:
 			if !click.is_connected(placement):
 				click.connect(placement)
-			$BattlePhaseUI.visible = false
-			$PlacementPhaseUI.visible = true
+			hide_ui($BattlePhaseUI)
+			show_ui($PlacementPhaseUI)
 			if len(court) > 0:
 				$PlacementPhaseUI/Piece.texture = Model.get_white_piece_asset(court.front())
 			else:
@@ -174,8 +183,8 @@ func _process(delta: float) -> void:
 
 			
 		Phase.Battle:
-			$BattlePhaseUI.visible = true
-			$PlacementPhaseUI.visible = false
+			show_ui($BattlePhaseUI)
+			hide_ui($PlacementPhaseUI)
 			if !click.is_connected(battle):
 				click.connect(battle)
 			if turn == Model.PieceColor.Black:
@@ -190,9 +199,9 @@ func _process(delta: float) -> void:
 						if health == 0:
 							$Camera2D.trauma = 5
 							game_over = true
-							$GameOver.play()
+							$Sounds/GameOver.play()
 						else:
-							$Hit.play()
+							$Sounds/Hit.play()
 					white_turn()
 				else:
 					replace_enemy()

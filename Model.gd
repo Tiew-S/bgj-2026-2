@@ -188,6 +188,3 @@ func get_all_white_pieces():
 func get_position_of_random_white_piece():
 	var white_piece_positions  = get_all_white_pieces()
 	return white_piece_positions.pick_random()
-	
-func main():
-	get_parent().get_node("Main")

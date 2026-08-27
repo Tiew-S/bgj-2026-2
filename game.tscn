@@ -1,6 +1,5 @@
 [gd_scene format=3 uid="uid://5dwov2554snw"]
 
-[ext_resource type="Script" uid="uid://dh0nbxr4js5sf" path="res://game.gd" id="1_7jktm"]
 [ext_resource type="PackedScene" uid="uid://dk6inxpib3f6a" path="res://square.tscn" id="1_80nbo"]
 [ext_resource type="Texture2D" uid="uid://df6gdtmr3r2fn" path="res://assets/king_w.png" id="3_feb5d"]
 [ext_resource type="Texture2D" uid="uid://ciaotb8pc8jy6" path="res://assets/smoke.png" id="3_mfdv2"]
@@ -11,11 +10,229 @@
 [ext_resource type="Texture2D" uid="uid://eb37ao3b386m" path="res://assets/heart.png" id="6_vef74"]
 [ext_resource type="Texture2D" uid="uid://ya2y465kkvpy" path="res://assets/score_is.png" id="7_hve3p"]
 [ext_resource type="FontFile" uid="uid://bkr46yajmpk5a" path="res://bgj-2026-2-font.fnt" id="8_mfdv2"]
+[ext_resource type="Script" uid="uid://dmynjksx3mf3m" path="res://game_over_ui.gd" id="9_80cx4"]
 [ext_resource type="AudioStream" uid="uid://dd8m3sqydon7t" path="res://audio/pick_up.wav" id="12_iotsf"]
 [ext_resource type="AudioStream" uid="uid://dpp1j16jd4a7" path="res://audio/game_over.wav" id="12_lc2xo"]
 [ext_resource type="AudioStream" uid="uid://qsmcykpswf7i" path="res://audio/change.wav" id="13_215e1"]
 [ext_resource type="AudioStream" uid="uid://kh4m3gl80bws" path="res://audio/slide.wav" id="14_7sc4i"]
 [ext_resource type="AudioStream" uid="uid://dn1n4mtw1p56k" path="res://audio/hit.wav" id="16_80cx4"]
+
+[sub_resource type="GDScript" id="GDScript_e8heu"]
+script/source = "extends Control
+
+enum Phase {
+	Placement,
+	Battle
+}
+
+var health = 3
+var score = 0
+var game_over = false
+var time_since_game_over = 0.0
+
+var phase = Phase.Placement;
+var court = [
+	Model.PieceType.Rook,
+	Model.PieceType.Knight,
+	Model.PieceType.Bishop,
+	Model.PieceType.Queen,
+	Model.PieceType.Bishop,
+	Model.PieceType.Knight,
+	Model.PieceType.Rook,
+	Model.PieceType.Knight,
+	Model.PieceType.Rook,
+	Model.PieceType.Bishop,
+]
+
+signal click(x, y)
+
+func placement(x: int, y: int):
+	if len(court):
+		if Model.board[y][x].empty:
+			$Sounds/PlacePiece.play()
+			Model.board[y][x].empty = false
+			Model.board[y][x].piece = Model.Piece.new()
+			Model.board[y][x].piece.color = Model.PieceColor.White
+			Model.board[y][x].piece.type = court.pop_front()
+			get_square_at(x, y).pulse()
+			$PlacementPhaseUI/Piece.scale -= Vector2(0.05, 0.05)
+		else:   
+			$Sounds/PickUpPiece.play()
+			Model.board[y][x].empty = true
+			court.push_back(Model.board[y][x].piece.type)
+			Model.board[y][x].piece = null
+			$PlacementPhaseUI/Piece.scale += Vector2(0.05, 0.05)
+		
+func get_square_at(x: int, y: int):
+	return $Board.get_node(\"Square\" + str(y*11 + x + 1))
+		
+		
+	
+func battle(x: int, y: int):
+	if game_over:
+		return
+	match turn:
+		Model.PieceColor.White:
+			if selection != null && legal_positions_for_selection.has(Vector2i(x, y)):
+				if !Model.board[y][x].empty && Model.board[y][x].piece.color == Model.PieceColor.Black:
+					enemy_pos = null
+				Model.board[y][x].empty = false
+				Model.board[selection.y][selection.x].empty = true
+				Model.board[y][x].piece = Model.board[selection.y][selection.x].piece
+				Model.board[selection.y][selection.x].piece = null
+				get_square_at(x, y).animate_from_tile_at(selection.x, selection.y)
+				selection = null
+				score += 1
+				$Sounds/PlacePiece.play()
+				black_turn()
+			else:
+				if !Model.board[y][x].empty && Model.board[y][x].piece.color == Model.PieceColor.White && Vector2i(x, y) != selection:
+					$Sounds/PickUpPiece.play()
+					selection = Vector2i(x, y)
+				else:
+					selection = null
+			
+	if selection != null:
+		legal_positions_for_selection = Model.get_legal_positions_for_piece_at(selection.x, selection.y)
+	else:
+		legal_positions_for_selection = []
+	
+# Called when the node enters the scene tree for the first time.
+func _ready() -> void:
+	court.shuffle()
+	
+var selection = null
+var legal_positions_for_selection = []
+var turn = Model.PieceColor.White
+	
+func white_turn():
+	turn = Model.PieceColor.White
+	
+func black_turn():
+	selection = null
+	turn = Model.PieceColor.Black
+	
+var stop = false
+var enemy_pos = null
+
+func ai_move_piece_on_enemy_pos():
+	var type = Model.board[enemy_pos.y][enemy_pos.x].piece.type
+	var values = []
+	var positions = Model.get_legal_positions_for_piece_at(enemy_pos.x, enemy_pos.y)
+	positions.shuffle()
+	for pos in positions:
+		#print(Model.board[pos.y][pos.x].inherent_ai_value)
+		var value = Model.board[pos.y][pos.x].inherent_ai_value[type]
+		if Model.board[pos.y][pos.x].piece != null:
+			match Model.board[pos.y][pos.x].piece.type:
+				Model.PieceType.Knight | Model.PieceType.Bishop:
+					value += 3
+				Model.PieceType.Rook:
+					value += 7
+				Model.PieceType.Queen:
+					value += 9
+		values.append(value)
+		
+	var max_value_i = 0
+	for value_i in range(len(values)):
+		if values[value_i] > values[max_value_i]:
+			max_value_i = value_i
+		
+	#print(values)
+	var target = positions[max_value_i]
+	Model.board[target.y][target.x].empty = false
+	Model.board[target.y][target.x].piece = Model.board[enemy_pos.y][enemy_pos.x].piece
+	Model.board[enemy_pos.y][enemy_pos.x].empty = true
+	Model.board[enemy_pos.y][enemy_pos.x].piece = null
+	get_square_at(target.x, target.y).animate_from_tile_at(enemy_pos.x, enemy_pos.y)
+	enemy_pos = target
+	$Sounds/Slide.play()
+
+
+func replace_enemy():
+	var r_pos = Model.get_position_of_random_white_piece()
+	
+	enemy_pos = r_pos
+	black_turn()
+	Model.board[r_pos.y][r_pos.x].piece.color = Model.PieceColor.Black
+	$Sounds/Change.play()
+	get_square_at(r_pos.x, r_pos.y).spin()
+	
+func show_ui(ui: Control):
+	ui.visible = true
+	ui.process_mode = Node.PROCESS_MODE_INHERIT
+
+func hide_ui(ui: Control):
+	ui.visible = false
+	ui.process_mode = Node.PROCESS_MODE_DISABLED
+
+# Called every frame. 'delta' is the elapsed time since the previous frame.
+func _process(delta: float) -> void:
+	#print(Model.board[0][0].empty)
+	if game_over:
+		hide_ui($BattlePhaseUI)
+		show_ui($GameOverUI)
+		AudioServer.set_bus_effect_enabled(AudioServer.get_bus_index(\"Music\"), 0, true)
+		time_since_game_over += delta
+		$KingImage.position = Vector2(529, 529 - 250) + Vector2(time_since_game_over * 500, ((time_since_game_over - 0.5)**2) * 1000)
+		$KingImage.rotation = time_since_game_over * 20
+		$KingImage/Smoke.emitting = true
+		return
+		
+	if stop:
+		return
+	match phase:
+		Phase.Placement:
+			if !click.is_connected(placement):
+				click.connect(placement)
+			hide_ui($BattlePhaseUI)
+			show_ui($PlacementPhaseUI)
+			if len(court) > 0:
+				$PlacementPhaseUI/Piece.texture = Model.get_white_piece_asset(court.front())
+			else:
+				$PlacementPhaseUI/Piece.texture = null
+				$BattlePhaseAnnounce.visible = true
+				stop = true
+				await get_tree().create_timer(1).timeout
+				stop = false
+				$BattlePhaseAnnounce.visible = false
+				phase = Phase.Battle
+				replace_enemy()
+				click.disconnect(placement)
+			
+
+			
+		Phase.Battle:
+			show_ui($BattlePhaseUI)
+			hide_ui($PlacementPhaseUI)
+			if !click.is_connected(battle):
+				click.connect(battle)
+			if turn == Model.PieceColor.Black:
+				stop = true
+				await get_tree().create_timer(0.7).timeout
+				stop = false
+				if enemy_pos != null:
+					ai_move_piece_on_enemy_pos()
+					if enemy_pos.x >= 4 && enemy_pos.y >= 4 && enemy_pos.x <= 6 && enemy_pos.y <= 6:
+						health -= 1
+						$Camera2D.trauma = 3
+						if health == 0:
+							$Camera2D.trauma = 5
+							game_over = true
+							$Sounds/GameOver.play()
+						else:
+							$Sounds/Hit.play()
+					white_turn()
+				else:
+					replace_enemy()
+					
+			if turn == Model.PieceColor.White:
+				if !Model.get_all_white_pieces():
+					black_turn()
+				
+func _exit_tree() -> void:
+	AudioServer.set_bus_effect_enabled(AudioServer.get_bus_index(\"Music\"), 0, false)
+"
 
 [sub_resource type="Curve" id="Curve_iotsf"]
 _data = [Vector2(0.022522524, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
@@ -35,6 +252,20 @@ scale_min = 0.19999999
 scale_max = 0.59999996
 alpha_curve = SubResource("CurveTexture_lc2xo")
 
+[sub_resource type="GDScript" id="GDScript_ryrav"]
+script/source = "extends Sprite2D
+
+
+# Called when the node enters the scene tree for the first time.
+func _ready() -> void:
+	pass # Replace with function body.
+
+
+# Called every frame. 'delta' is the elapsed time since the previous frame.
+func _process(delta: float) -> void:
+	rotation = randf() / 30
+"
+
 [sub_resource type="GDScript" id="GDScript_7jktm"]
 script/source = "extends Sprite2D
 
@@ -53,19 +284,8 @@ func _process(delta: float) -> void:
 [sub_resource type="LabelSettings" id="LabelSettings_iotsf"]
 font = ExtResource("8_mfdv2")
 
-[sub_resource type="GDScript" id="GDScript_ryrav"]
-script/source = "extends Sprite2D
-
-
-# Called when the node enters the scene tree for the first time.
-func _ready() -> void:
-	pass # Replace with function body.
-
-
-# Called every frame. 'delta' is the elapsed time since the previous frame.
-func _process(delta: float) -> void:
-	rotation = randf() / 30
-"
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_80cx4"]
+load_path = "res://.godot/imported/again.png-4b91db88317793a0d1943651ae465aea.ctex"
 
 [sub_resource type="GDScript" id="GDScript_j5wjh"]
 script/source = "extends Camera2D
@@ -90,7 +310,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-script = ExtResource("1_7jktm")
+script = SubResource("GDScript_e8heu")
 
 [node name="ColorRect" type="ColorRect" parent="." unique_id=1707604222]
 layout_mode = 0
@@ -106,590 +326,470 @@ color = Color(0.54901963, 0.54901963, 0.54901963, 1)
 x = 0
 
 [node name="Square2" parent="Board" unique_id=2083968149 instance=ExtResource("1_80nbo")]
-position = Vector2(96, 0)
 
 [node name="Square3" parent="Board" unique_id=1020777876 instance=ExtResource("1_80nbo")]
-position = Vector2(192, 0)
 x = 2
 
 [node name="Square4" parent="Board" unique_id=1455625667 instance=ExtResource("1_80nbo")]
-position = Vector2(288, 0)
 x = 3
 
 [node name="Square5" parent="Board" unique_id=1406473910 instance=ExtResource("1_80nbo")]
-position = Vector2(384, 0)
 x = 4
 
 [node name="Square6" parent="Board" unique_id=1089531073 instance=ExtResource("1_80nbo")]
-position = Vector2(480, 0)
 x = 5
 
 [node name="Square7" parent="Board" unique_id=507586931 instance=ExtResource("1_80nbo")]
-position = Vector2(576, 0)
 x = 6
 
 [node name="Square8" parent="Board" unique_id=704320648 instance=ExtResource("1_80nbo")]
-position = Vector2(672, 0)
 x = 7
 
 [node name="Square9" parent="Board" unique_id=1430362867 instance=ExtResource("1_80nbo")]
-position = Vector2(768, 0)
 x = 8
 
 [node name="Square10" parent="Board" unique_id=1262966813 instance=ExtResource("1_80nbo")]
-position = Vector2(864, 0)
 x = 9
 
 [node name="Square11" parent="Board" unique_id=1558979469 instance=ExtResource("1_80nbo")]
-position = Vector2(960, 0)
 x = 10
 
 [node name="Square12" parent="Board" unique_id=1110372384 instance=ExtResource("1_80nbo")]
-position = Vector2(0, 96)
 x = 0
 y = 1
 
 [node name="Square13" parent="Board" unique_id=214760302 instance=ExtResource("1_80nbo")]
-position = Vector2(96, 96)
 y = 1
 
 [node name="Square14" parent="Board" unique_id=451069471 instance=ExtResource("1_80nbo")]
-position = Vector2(192, 96)
 x = 2
 y = 1
 
 [node name="Square15" parent="Board" unique_id=1211865166 instance=ExtResource("1_80nbo")]
-position = Vector2(288, 96)
 x = 3
 y = 1
 
 [node name="Square16" parent="Board" unique_id=1682446092 instance=ExtResource("1_80nbo")]
-position = Vector2(384, 96)
 x = 4
 y = 1
 
 [node name="Square17" parent="Board" unique_id=943852800 instance=ExtResource("1_80nbo")]
-position = Vector2(480, 96)
 x = 5
 y = 1
 
 [node name="Square18" parent="Board" unique_id=1577395107 instance=ExtResource("1_80nbo")]
-position = Vector2(576, 96)
 x = 6
 y = 1
 
 [node name="Square19" parent="Board" unique_id=1242503006 instance=ExtResource("1_80nbo")]
-position = Vector2(672, 96)
 x = 7
 y = 1
 
 [node name="Square20" parent="Board" unique_id=287752907 instance=ExtResource("1_80nbo")]
-position = Vector2(768, 96)
 x = 8
 y = 1
 
 [node name="Square21" parent="Board" unique_id=1783667919 instance=ExtResource("1_80nbo")]
-position = Vector2(864, 96)
 x = 9
 y = 1
 
 [node name="Square22" parent="Board" unique_id=1481243030 instance=ExtResource("1_80nbo")]
-position = Vector2(960, 96)
 x = 10
 y = 1
 
 [node name="Square23" parent="Board" unique_id=1814374610 instance=ExtResource("1_80nbo")]
-position = Vector2(0, 192)
 x = 0
 y = 2
 
 [node name="Square24" parent="Board" unique_id=1746137006 instance=ExtResource("1_80nbo")]
-position = Vector2(96, 192)
 y = 2
 
 [node name="Square25" parent="Board" unique_id=1944783929 instance=ExtResource("1_80nbo")]
-position = Vector2(192, 192)
 x = 2
 y = 2
 
 [node name="Square26" parent="Board" unique_id=465209822 instance=ExtResource("1_80nbo")]
-position = Vector2(288, 192)
 x = 3
 y = 2
 
 [node name="Square27" parent="Board" unique_id=1434394268 instance=ExtResource("1_80nbo")]
-position = Vector2(384, 192)
 x = 4
 y = 2
 
 [node name="Square28" parent="Board" unique_id=1905840449 instance=ExtResource("1_80nbo")]
-position = Vector2(480, 192)
 x = 5
 y = 2
 
 [node name="Square29" parent="Board" unique_id=542107447 instance=ExtResource("1_80nbo")]
-position = Vector2(576, 192)
 x = 6
 y = 2
 
 [node name="Square30" parent="Board" unique_id=589235340 instance=ExtResource("1_80nbo")]
-position = Vector2(672, 192)
 x = 7
 y = 2
 
 [node name="Square31" parent="Board" unique_id=365092893 instance=ExtResource("1_80nbo")]
-position = Vector2(768, 192)
 x = 8
 y = 2
 
 [node name="Square32" parent="Board" unique_id=984247874 instance=ExtResource("1_80nbo")]
-position = Vector2(864, 192)
 x = 9
 y = 2
 
 [node name="Square33" parent="Board" unique_id=266567139 instance=ExtResource("1_80nbo")]
-position = Vector2(960, 192)
 x = 10
 y = 2
 
 [node name="Square34" parent="Board" unique_id=1661840868 instance=ExtResource("1_80nbo")]
-position = Vector2(0, 288)
 x = 0
 y = 3
 
 [node name="Square35" parent="Board" unique_id=866079887 instance=ExtResource("1_80nbo")]
-position = Vector2(96, 288)
 y = 3
 
 [node name="Square36" parent="Board" unique_id=1436233083 instance=ExtResource("1_80nbo")]
-position = Vector2(192, 288)
 x = 2
 y = 3
 
 [node name="Square37" parent="Board" unique_id=1864421905 instance=ExtResource("1_80nbo")]
-position = Vector2(288, 288)
 x = 3
 y = 3
 
 [node name="Square38" parent="Board" unique_id=1015899863 instance=ExtResource("1_80nbo")]
-position = Vector2(384, 288)
 x = 4
 y = 3
 
 [node name="Square39" parent="Board" unique_id=849396292 instance=ExtResource("1_80nbo")]
-position = Vector2(480, 288)
 x = 5
 y = 3
 
 [node name="Square40" parent="Board" unique_id=529458538 instance=ExtResource("1_80nbo")]
-position = Vector2(576, 288)
 x = 6
 y = 3
 
 [node name="Square41" parent="Board" unique_id=257841467 instance=ExtResource("1_80nbo")]
-position = Vector2(672, 288)
 x = 7
 y = 3
 
 [node name="Square42" parent="Board" unique_id=71462976 instance=ExtResource("1_80nbo")]
-position = Vector2(768, 288)
 x = 8
 y = 3
 
 [node name="Square43" parent="Board" unique_id=519572095 instance=ExtResource("1_80nbo")]
-position = Vector2(864, 288)
 x = 9
 y = 3
 
 [node name="Square44" parent="Board" unique_id=1653287823 instance=ExtResource("1_80nbo")]
-position = Vector2(960, 288)
 x = 10
 y = 3
 
 [node name="Square45" parent="Board" unique_id=1682066735 instance=ExtResource("1_80nbo")]
-position = Vector2(0, 384)
 x = 0
 y = 4
 
 [node name="Square46" parent="Board" unique_id=2054084457 instance=ExtResource("1_80nbo")]
-position = Vector2(96, 384)
 y = 4
 
 [node name="Square47" parent="Board" unique_id=1386185366 instance=ExtResource("1_80nbo")]
-position = Vector2(192, 384)
 x = 2
 y = 4
 
 [node name="Square48" parent="Board" unique_id=322720321 instance=ExtResource("1_80nbo")]
-position = Vector2(288, 384)
 x = 3
 y = 4
 
 [node name="Square49" parent="Board" unique_id=1504754496 instance=ExtResource("1_80nbo")]
-position = Vector2(384, 384)
 x = 4
 y = 4
 kings_neighbor = true
 
 [node name="Square50" parent="Board" unique_id=1645666104 instance=ExtResource("1_80nbo")]
-position = Vector2(480, 384)
 x = 5
 y = 4
 kings_neighbor = true
 
 [node name="Square51" parent="Board" unique_id=1381212933 instance=ExtResource("1_80nbo")]
-position = Vector2(576, 384)
 x = 6
 y = 4
 kings_neighbor = true
 
 [node name="Square52" parent="Board" unique_id=813895044 instance=ExtResource("1_80nbo")]
-position = Vector2(672, 384)
 x = 7
 y = 4
 
 [node name="Square53" parent="Board" unique_id=137426301 instance=ExtResource("1_80nbo")]
-position = Vector2(768, 384)
 x = 8
 y = 4
 
 [node name="Square54" parent="Board" unique_id=592812278 instance=ExtResource("1_80nbo")]
-position = Vector2(864, 384)
 x = 9
 y = 4
 
 [node name="Square55" parent="Board" unique_id=1676659476 instance=ExtResource("1_80nbo")]
-position = Vector2(960, 384)
 x = 10
 y = 4
 
 [node name="Square56" parent="Board" unique_id=68693076 instance=ExtResource("1_80nbo")]
-position = Vector2(0, 480)
 x = 0
 y = 5
 
 [node name="Square57" parent="Board" unique_id=466203162 instance=ExtResource("1_80nbo")]
-position = Vector2(96, 480)
 y = 5
 
 [node name="Square58" parent="Board" unique_id=530498095 instance=ExtResource("1_80nbo")]
-position = Vector2(192, 480)
 x = 2
 y = 5
 
 [node name="Square59" parent="Board" unique_id=1860430103 instance=ExtResource("1_80nbo")]
-position = Vector2(288, 480)
 x = 3
 y = 5
 
 [node name="Square60" parent="Board" unique_id=1794935198 instance=ExtResource("1_80nbo")]
-position = Vector2(384, 480)
 x = 4
 y = 5
 kings_neighbor = true
 
 [node name="Square61" parent="Board" unique_id=630744013 instance=ExtResource("1_80nbo")]
-position = Vector2(480, 480)
 x = 5
 y = 5
 kings_neighbor = true
 
 [node name="Square62" parent="Board" unique_id=1690852017 instance=ExtResource("1_80nbo")]
-position = Vector2(576, 480)
 x = 6
 y = 5
 kings_neighbor = true
 
 [node name="Square63" parent="Board" unique_id=808720145 instance=ExtResource("1_80nbo")]
-position = Vector2(672, 480)
 x = 7
 y = 5
 
 [node name="Square64" parent="Board" unique_id=1642856976 instance=ExtResource("1_80nbo")]
-position = Vector2(768, 480)
 x = 8
 y = 5
 
 [node name="Square65" parent="Board" unique_id=1699944531 instance=ExtResource("1_80nbo")]
-position = Vector2(864, 480)
 x = 9
 y = 5
 
 [node name="Square66" parent="Board" unique_id=677644598 instance=ExtResource("1_80nbo")]
-position = Vector2(960, 480)
 x = 10
 y = 5
 
 [node name="Square67" parent="Board" unique_id=1608558956 instance=ExtResource("1_80nbo")]
-position = Vector2(0, 576)
 x = 0
 y = 6
 
 [node name="Square68" parent="Board" unique_id=70917289 instance=ExtResource("1_80nbo")]
-position = Vector2(96, 576)
 y = 6
 
 [node name="Square69" parent="Board" unique_id=1621779097 instance=ExtResource("1_80nbo")]
-position = Vector2(192, 576)
 x = 2
 y = 6
 
 [node name="Square70" parent="Board" unique_id=1499800241 instance=ExtResource("1_80nbo")]
-position = Vector2(288, 576)
 x = 3
 y = 6
 
 [node name="Square71" parent="Board" unique_id=179630451 instance=ExtResource("1_80nbo")]
-position = Vector2(384, 576)
 x = 4
 y = 6
 kings_neighbor = true
 
 [node name="Square72" parent="Board" unique_id=1630710805 instance=ExtResource("1_80nbo")]
-position = Vector2(480, 576)
 x = 5
 y = 6
 kings_neighbor = true
 
 [node name="Square73" parent="Board" unique_id=2097301791 instance=ExtResource("1_80nbo")]
-position = Vector2(576, 576)
 x = 6
 y = 6
 kings_neighbor = true
 
 [node name="Square74" parent="Board" unique_id=24997659 instance=ExtResource("1_80nbo")]
-position = Vector2(672, 576)
 x = 7
 y = 6
 
 [node name="Square75" parent="Board" unique_id=1291233384 instance=ExtResource("1_80nbo")]
-position = Vector2(768, 576)
 x = 8
 y = 6
 
 [node name="Square76" parent="Board" unique_id=1018909065 instance=ExtResource("1_80nbo")]
-position = Vector2(864, 576)
 x = 9
 y = 6
 
 [node name="Square77" parent="Board" unique_id=1113569399 instance=ExtResource("1_80nbo")]
-position = Vector2(960, 576)
 x = 10
 y = 6
 
 [node name="Square78" parent="Board" unique_id=582181817 instance=ExtResource("1_80nbo")]
-position = Vector2(0, 672)
 x = 0
 y = 7
 
 [node name="Square79" parent="Board" unique_id=1218986966 instance=ExtResource("1_80nbo")]
-position = Vector2(96, 672)
 y = 7
 
 [node name="Square80" parent="Board" unique_id=1067569453 instance=ExtResource("1_80nbo")]
-position = Vector2(192, 672)
 x = 2
 y = 7
 
 [node name="Square81" parent="Board" unique_id=1288344165 instance=ExtResource("1_80nbo")]
-position = Vector2(288, 672)
 x = 3
 y = 7
 
 [node name="Square82" parent="Board" unique_id=689088770 instance=ExtResource("1_80nbo")]
-position = Vector2(384, 672)
 x = 4
 y = 7
 
 [node name="Square83" parent="Board" unique_id=1273526386 instance=ExtResource("1_80nbo")]
-position = Vector2(480, 672)
 x = 5
 y = 7
 
 [node name="Square84" parent="Board" unique_id=786635001 instance=ExtResource("1_80nbo")]
-position = Vector2(576, 672)
 x = 6
 y = 7
 
 [node name="Square85" parent="Board" unique_id=849647405 instance=ExtResource("1_80nbo")]
-position = Vector2(672, 672)
 x = 7
 y = 7
 
 [node name="Square86" parent="Board" unique_id=290404961 instance=ExtResource("1_80nbo")]
-position = Vector2(768, 672)
 x = 8
 y = 7
 
 [node name="Square87" parent="Board" unique_id=715572548 instance=ExtResource("1_80nbo")]
-position = Vector2(864, 672)
 x = 9
 y = 7
 
 [node name="Square88" parent="Board" unique_id=1790271494 instance=ExtResource("1_80nbo")]
-position = Vector2(960, 672)
 x = 10
 y = 7
 
 [node name="Square89" parent="Board" unique_id=808822381 instance=ExtResource("1_80nbo")]
-position = Vector2(0, 768)
 x = 0
 y = 8
 
 [node name="Square90" parent="Board" unique_id=138603081 instance=ExtResource("1_80nbo")]
-position = Vector2(96, 768)
 y = 8
 
 [node name="Square91" parent="Board" unique_id=1936188503 instance=ExtResource("1_80nbo")]
-position = Vector2(192, 768)
 x = 2
 y = 8
 
 [node name="Square92" parent="Board" unique_id=752297580 instance=ExtResource("1_80nbo")]
-position = Vector2(288, 768)
 x = 3
 y = 8
 
 [node name="Square93" parent="Board" unique_id=1672580182 instance=ExtResource("1_80nbo")]
-position = Vector2(384, 768)
 x = 4
 y = 8
 
 [node name="Square94" parent="Board" unique_id=2033566803 instance=ExtResource("1_80nbo")]
-position = Vector2(480, 768)
 x = 5
 y = 8
 
 [node name="Square95" parent="Board" unique_id=262004163 instance=ExtResource("1_80nbo")]
-position = Vector2(576, 768)
 x = 6
 y = 8
 
 [node name="Square96" parent="Board" unique_id=2035561000 instance=ExtResource("1_80nbo")]
-position = Vector2(672, 768)
 x = 7
 y = 8
 
 [node name="Square97" parent="Board" unique_id=1425029403 instance=ExtResource("1_80nbo")]
-position = Vector2(768, 768)
 x = 8
 y = 8
 
 [node name="Square98" parent="Board" unique_id=312308400 instance=ExtResource("1_80nbo")]
-position = Vector2(864, 768)
 x = 9
 y = 8
 
 [node name="Square99" parent="Board" unique_id=453427245 instance=ExtResource("1_80nbo")]
-position = Vector2(960, 768)
 x = 10
 y = 8
 
 [node name="Square100" parent="Board" unique_id=460644946 instance=ExtResource("1_80nbo")]
-position = Vector2(0, 864)
 x = 0
 y = 9
 
 [node name="Square101" parent="Board" unique_id=1247727895 instance=ExtResource("1_80nbo")]
-position = Vector2(96, 864)
 y = 9
 
 [node name="Square102" parent="Board" unique_id=1530294051 instance=ExtResource("1_80nbo")]
-position = Vector2(192, 864)
 x = 2
 y = 9
 
 [node name="Square103" parent="Board" unique_id=966569951 instance=ExtResource("1_80nbo")]
-position = Vector2(288, 864)
 x = 3
 y = 9
 
 [node name="Square104" parent="Board" unique_id=450752462 instance=ExtResource("1_80nbo")]
-position = Vector2(384, 864)
 x = 4
 y = 9
 
 [node name="Square105" parent="Board" unique_id=2093529785 instance=ExtResource("1_80nbo")]
-position = Vector2(480, 864)
 x = 5
 y = 9
 
 [node name="Square106" parent="Board" unique_id=1691057177 instance=ExtResource("1_80nbo")]
-position = Vector2(576, 864)
 x = 6
 y = 9
 
 [node name="Square107" parent="Board" unique_id=131254481 instance=ExtResource("1_80nbo")]
-position = Vector2(672, 864)
 x = 7
 y = 9
 
 [node name="Square108" parent="Board" unique_id=1307935608 instance=ExtResource("1_80nbo")]
-position = Vector2(768, 864)
 x = 8
 y = 9
 
 [node name="Square109" parent="Board" unique_id=269998738 instance=ExtResource("1_80nbo")]
-position = Vector2(864, 864)
 x = 9
 y = 9
 
 [node name="Square110" parent="Board" unique_id=1486495909 instance=ExtResource("1_80nbo")]
-position = Vector2(960, 864)
 x = 10
 y = 9
 
 [node name="Square111" parent="Board" unique_id=952122344 instance=ExtResource("1_80nbo")]
-position = Vector2(0, 960)
 x = 0
 y = 10
 
 [node name="Square112" parent="Board" unique_id=1359778484 instance=ExtResource("1_80nbo")]
-position = Vector2(96, 960)
 y = 10
 
 [node name="Square113" parent="Board" unique_id=1618463370 instance=ExtResource("1_80nbo")]
-position = Vector2(192, 960)
 x = 2
 y = 10
 
 [node name="Square114" parent="Board" unique_id=1610771601 instance=ExtResource("1_80nbo")]
-position = Vector2(288, 960)
 x = 3
 y = 10
 
 [node name="Square115" parent="Board" unique_id=1796859631 instance=ExtResource("1_80nbo")]
-position = Vector2(384, 960)
 x = 4
 y = 10
 
 [node name="Square116" parent="Board" unique_id=461044539 instance=ExtResource("1_80nbo")]
-position = Vector2(480, 960)
 x = 5
 y = 10
 
 [node name="Square117" parent="Board" unique_id=400388888 instance=ExtResource("1_80nbo")]
-position = Vector2(576, 960)
 x = 6
 y = 10
 
 [node name="Square118" parent="Board" unique_id=1860949683 instance=ExtResource("1_80nbo")]
-position = Vector2(672, 960)
 x = 7
 y = 10
 
 [node name="Square119" parent="Board" unique_id=1324661483 instance=ExtResource("1_80nbo")]
-position = Vector2(768, 960)
 x = 8
 y = 10
 
 [node name="Square120" parent="Board" unique_id=1453177482 instance=ExtResource("1_80nbo")]
-position = Vector2(864, 960)
 x = 9
 y = 10
 
 [node name="Square121" parent="Board" unique_id=1786081368 instance=ExtResource("1_80nbo")]
-position = Vector2(960, 960)
 x = 10
 y = 10
 
@@ -705,7 +805,15 @@ process_material = SubResource("ParticleProcessMaterial_215e1")
 [node name="King" type="Sprite2D" parent="KingImage" unique_id=214619868]
 texture = ExtResource("3_feb5d")
 
+[node name="BattlePhaseAnnounce" type="Sprite2D" parent="." unique_id=1836473703]
+visible = false
+position = Vector2(1320, 528)
+scale = Vector2(1.0000002, 1)
+texture = ExtResource("5_7jktm")
+script = SubResource("GDScript_ryrav")
+
 [node name="PlacementPhaseUI" type="Control" parent="." unique_id=40018054]
+visible = false
 anchors_preset = 0
 offset_left = 1056.0
 offset_right = 1584.0
@@ -718,6 +826,7 @@ texture = ExtResource("4_fc0e3")
 script = SubResource("GDScript_7jktm")
 
 [node name="BattlePhaseUI" type="Control" parent="." unique_id=1972776431]
+visible = false
 anchors_preset = 0
 offset_left = 1056.0
 offset_right = 1584.0
@@ -758,43 +867,55 @@ scale = Vector2(0.76, 0.76)
 text = "3"
 label_settings = SubResource("LabelSettings_iotsf")
 
-[node name="BattlePhaseAnnounce" type="Sprite2D" parent="." unique_id=1836473703]
+[node name="GameOverUI" type="Control" parent="." unique_id=1572580307]
 visible = false
-position = Vector2(1320, 528)
-scale = Vector2(1.0000002, 1)
-texture = ExtResource("5_7jktm")
-script = SubResource("GDScript_ryrav")
+anchors_preset = 0
+offset_left = 1056.0
+offset_right = 1584.0
+offset_bottom = 1056.0
+script = ExtResource("9_80cx4")
 
-[node name="PlacePiece" type="AudioStreamPlayer" parent="." unique_id=945501372]
-stream = ExtResource("6_ryrav")
-volume_db = 24.0
-bus = &"SFX"
-
-[node name="GameOver" type="AudioStreamPlayer" parent="." unique_id=140391582]
-stream = ExtResource("12_lc2xo")
-pitch_scale = 0.74
-bus = &"SFX"
-
-[node name="Change" type="AudioStreamPlayer" parent="." unique_id=940175805]
-stream = ExtResource("13_215e1")
-volume_db = 15.305
-bus = &"SFX"
-
-[node name="Slide" type="AudioStreamPlayer" parent="." unique_id=196849360]
-stream = ExtResource("14_7sc4i")
-volume_db = 4.865
-bus = &"SFX"
-
-[node name="PickUpPiece" type="AudioStreamPlayer" parent="." unique_id=100427104]
-stream = ExtResource("12_iotsf")
-volume_db = 10.553
-bus = &"SFX"
-
-[node name="Hit" type="AudioStreamPlayer" parent="." unique_id=151325643]
-stream = ExtResource("16_80cx4")
-volume_db = 22.694
+[node name="GoAgain" type="TextureButton" parent="GameOverUI" unique_id=869660987]
+layout_mode = 0
+offset_left = 146.00002
+offset_top = 288.0
+offset_right = 242.00002
+offset_bottom = 384.0
+rotation = 0.2617994
+scale = Vector2(2.9999952, 2.9999952)
+texture_normal = SubResource("CompressedTexture2D_80cx4")
+texture_pressed = SubResource("CompressedTexture2D_80cx4")
+texture_hover = SubResource("CompressedTexture2D_80cx4")
+texture_disabled = SubResource("CompressedTexture2D_80cx4")
+texture_focused = SubResource("CompressedTexture2D_80cx4")
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=1658518788]
 position = Vector2(792, 528)
 scale = Vector2(1.205, 1.205)
 script = SubResource("GDScript_j5wjh")
+
+[node name="Sounds" type="Node2D" parent="." unique_id=14248996]
+
+[node name="PlacePiece" type="AudioStreamPlayer" parent="Sounds" unique_id=945501372]
+stream = ExtResource("6_ryrav")
+volume_db = 24.0
+
+[node name="GameOver" type="AudioStreamPlayer" parent="Sounds" unique_id=140391582]
+stream = ExtResource("12_lc2xo")
+pitch_scale = 0.74
+
+[node name="Change" type="AudioStreamPlayer" parent="Sounds" unique_id=940175805]
+stream = ExtResource("13_215e1")
+volume_db = 15.305
+
+[node name="Slide" type="AudioStreamPlayer" parent="Sounds" unique_id=196849360]
+stream = ExtResource("14_7sc4i")
+volume_db = 4.865
+
+[node name="PickUpPiece" type="AudioStreamPlayer" parent="Sounds" unique_id=100427104]
+stream = ExtResource("12_iotsf")
+volume_db = 10.553
+
+[node name="Hit" type="AudioStreamPlayer" parent="Sounds" unique_id=151325643]
+stream = ExtResource("16_80cx4")
+volume_db = 22.694

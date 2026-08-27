@@ -9,6 +9,7 @@ var piece_position_offset = Vector2.ZERO
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
+	position = Vector2(x*96, y*96)
 	if name != "Square" + str(y*11 + x + 1):
 		print(name, "  ", x, " ", y)
 	if (x + y) % 2 == 1:
