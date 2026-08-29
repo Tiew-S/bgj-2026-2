@@ -170,6 +170,7 @@ func _process(delta: float) -> void:
 			if len(court) > 0:
 				$PlacementPhaseUI/Piece.texture = Model.get_white_piece_asset(court.front())
 			else:
+				hide_ui($PlacementPhaseUI)
 				$PlacementPhaseUI/Piece.texture = null
 				$BattlePhaseAnnounce.visible = true
 				stop = true

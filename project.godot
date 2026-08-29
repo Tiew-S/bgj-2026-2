@@ -28,7 +28,6 @@ Model="*uid://b8gbe4qkqgnxc"
 window/size/viewport_width=1584
 window/size/viewport_height=1056
 window/stretch/mode="canvas_items"
-window/stretch/aspect="expand"
 
 [input_devices]
 

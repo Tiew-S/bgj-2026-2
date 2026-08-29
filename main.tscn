@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://3nlm8aed6dr7"]
 
 [ext_resource type="Script" uid="uid://6irbr6w54m7m" path="res://main.gd" id="1_ig7tw"]
-[ext_resource type="PackedScene" uid="uid://5dwov2554snw" path="res://game.tscn" id="2_0xm2m"]
+[ext_resource type="PackedScene" uid="uid://8qyelvuvf7wd" path="res://menu.tscn" id="2_h2yge"]
 [ext_resource type="AudioStream" uid="uid://bwg4cufeikkj2" path="res://audio/bgj-2026-2.wav" id="3_h2yge"]
 
 [sub_resource type="CanvasTexture" id="CanvasTexture_h2yge"]
@@ -25,15 +25,9 @@ offset_right = 4933.0
 offset_bottom = 4727.0
 texture = SubResource("CanvasTexture_h2yge")
 
-[node name="Game" parent="." unique_id=1141106687 instance=ExtResource("2_0xm2m")]
-anchors_preset = 0
-anchor_right = 0.0
-anchor_bottom = 0.0
-offset_right = 1056.0
-offset_bottom = 1056.0
-grow_horizontal = 1
-grow_vertical = 1
+[node name="Menu" parent="." unique_id=1413528143 instance=ExtResource("2_h2yge")]
 
 [node name="Music" type="AudioStreamPlayer" parent="." unique_id=1282388063]
 stream = ExtResource("3_h2yge")
 autoplay = true
+bus = &"Music"

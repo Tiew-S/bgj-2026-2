@@ -1,238 +1,24 @@
 [gd_scene format=3 uid="uid://5dwov2554snw"]
 
 [ext_resource type="PackedScene" uid="uid://dk6inxpib3f6a" path="res://square.tscn" id="1_80nbo"]
+[ext_resource type="Script" uid="uid://c0umr4bdr6qmu" path="res://game.gd" id="1_boyg6"]
 [ext_resource type="Texture2D" uid="uid://df6gdtmr3r2fn" path="res://assets/king_w.png" id="3_feb5d"]
 [ext_resource type="Texture2D" uid="uid://ciaotb8pc8jy6" path="res://assets/smoke.png" id="3_mfdv2"]
 [ext_resource type="Texture2D" uid="uid://cswj3wpstf30q" path="res://assets/knight_w.png" id="4_fc0e3"]
 [ext_resource type="Texture2D" uid="uid://bpsyul5uqh4jo" path="res://assets/battle_phase_announce.png" id="5_7jktm"]
 [ext_resource type="Script" uid="uid://bo5kpyhmksst4" path="res://battle_phase_ui.gd" id="5_j5wjh"]
+[ext_resource type="Texture2D" uid="uid://bw1hhr7l7erjm" path="res://assets/click_anywhere_on_the_board_to_place_this_piece.png" id="6_rvswv"]
 [ext_resource type="AudioStream" uid="uid://d1nbgmxi055nw" path="res://audio/place.wav" id="6_ryrav"]
 [ext_resource type="Texture2D" uid="uid://eb37ao3b386m" path="res://assets/heart.png" id="6_vef74"]
 [ext_resource type="Texture2D" uid="uid://ya2y465kkvpy" path="res://assets/score_is.png" id="7_hve3p"]
 [ext_resource type="FontFile" uid="uid://bkr46yajmpk5a" path="res://bgj-2026-2-font.fnt" id="8_mfdv2"]
 [ext_resource type="Script" uid="uid://dmynjksx3mf3m" path="res://game_over_ui.gd" id="9_80cx4"]
+[ext_resource type="Texture2D" uid="uid://d22p2pjdi5nms" path="res://assets/game_over.png" id="11_e8heu"]
 [ext_resource type="AudioStream" uid="uid://dd8m3sqydon7t" path="res://audio/pick_up.wav" id="12_iotsf"]
 [ext_resource type="AudioStream" uid="uid://dpp1j16jd4a7" path="res://audio/game_over.wav" id="12_lc2xo"]
 [ext_resource type="AudioStream" uid="uid://qsmcykpswf7i" path="res://audio/change.wav" id="13_215e1"]
 [ext_resource type="AudioStream" uid="uid://kh4m3gl80bws" path="res://audio/slide.wav" id="14_7sc4i"]
 [ext_resource type="AudioStream" uid="uid://dn1n4mtw1p56k" path="res://audio/hit.wav" id="16_80cx4"]
-
-[sub_resource type="GDScript" id="GDScript_e8heu"]
-script/source = "extends Control
-
-enum Phase {
-	Placement,
-	Battle
-}
-
-var health = 3
-var score = 0
-var game_over = false
-var time_since_game_over = 0.0
-
-var phase = Phase.Placement;
-var court = [
-	Model.PieceType.Rook,
-	Model.PieceType.Knight,
-	Model.PieceType.Bishop,
-	Model.PieceType.Queen,
-	Model.PieceType.Bishop,
-	Model.PieceType.Knight,
-	Model.PieceType.Rook,
-	Model.PieceType.Knight,
-	Model.PieceType.Rook,
-	Model.PieceType.Bishop,
-]
-
-signal click(x, y)
-
-func placement(x: int, y: int):
-	if len(court):
-		if Model.board[y][x].empty:
-			$Sounds/PlacePiece.play()
-			Model.board[y][x].empty = false
-			Model.board[y][x].piece = Model.Piece.new()
-			Model.board[y][x].piece.color = Model.PieceColor.White
-			Model.board[y][x].piece.type = court.pop_front()
-			get_square_at(x, y).pulse()
-			$PlacementPhaseUI/Piece.scale -= Vector2(0.05, 0.05)
-		else:   
-			$Sounds/PickUpPiece.play()
-			Model.board[y][x].empty = true
-			court.push_back(Model.board[y][x].piece.type)
-			Model.board[y][x].piece = null
-			$PlacementPhaseUI/Piece.scale += Vector2(0.05, 0.05)
-		
-func get_square_at(x: int, y: int):
-	return $Board.get_node(\"Square\" + str(y*11 + x + 1))
-		
-		
-	
-func battle(x: int, y: int):
-	if game_over:
-		return
-	match turn:
-		Model.PieceColor.White:
-			if selection != null && legal_positions_for_selection.has(Vector2i(x, y)):
-				if !Model.board[y][x].empty && Model.board[y][x].piece.color == Model.PieceColor.Black:
-					enemy_pos = null
-				Model.board[y][x].empty = false
-				Model.board[selection.y][selection.x].empty = true
-				Model.board[y][x].piece = Model.board[selection.y][selection.x].piece
-				Model.board[selection.y][selection.x].piece = null
-				get_square_at(x, y).animate_from_tile_at(selection.x, selection.y)
-				selection = null
-				score += 1
-				$Sounds/PlacePiece.play()
-				black_turn()
-			else:
-				if !Model.board[y][x].empty && Model.board[y][x].piece.color == Model.PieceColor.White && Vector2i(x, y) != selection:
-					$Sounds/PickUpPiece.play()
-					selection = Vector2i(x, y)
-				else:
-					selection = null
-			
-	if selection != null:
-		legal_positions_for_selection = Model.get_legal_positions_for_piece_at(selection.x, selection.y)
-	else:
-		legal_positions_for_selection = []
-	
-# Called when the node enters the scene tree for the first time.
-func _ready() -> void:
-	court.shuffle()
-	
-var selection = null
-var legal_positions_for_selection = []
-var turn = Model.PieceColor.White
-	
-func white_turn():
-	turn = Model.PieceColor.White
-	
-func black_turn():
-	selection = null
-	turn = Model.PieceColor.Black
-	
-var stop = false
-var enemy_pos = null
-
-func ai_move_piece_on_enemy_pos():
-	var type = Model.board[enemy_pos.y][enemy_pos.x].piece.type
-	var values = []
-	var positions = Model.get_legal_positions_for_piece_at(enemy_pos.x, enemy_pos.y)
-	positions.shuffle()
-	for pos in positions:
-		#print(Model.board[pos.y][pos.x].inherent_ai_value)
-		var value = Model.board[pos.y][pos.x].inherent_ai_value[type]
-		if Model.board[pos.y][pos.x].piece != null:
-			match Model.board[pos.y][pos.x].piece.type:
-				Model.PieceType.Knight | Model.PieceType.Bishop:
-					value += 3
-				Model.PieceType.Rook:
-					value += 7
-				Model.PieceType.Queen:
-					value += 9
-		values.append(value)
-		
-	var max_value_i = 0
-	for value_i in range(len(values)):
-		if values[value_i] > values[max_value_i]:
-			max_value_i = value_i
-		
-	#print(values)
-	var target = positions[max_value_i]
-	Model.board[target.y][target.x].empty = false
-	Model.board[target.y][target.x].piece = Model.board[enemy_pos.y][enemy_pos.x].piece
-	Model.board[enemy_pos.y][enemy_pos.x].empty = true
-	Model.board[enemy_pos.y][enemy_pos.x].piece = null
-	get_square_at(target.x, target.y).animate_from_tile_at(enemy_pos.x, enemy_pos.y)
-	enemy_pos = target
-	$Sounds/Slide.play()
-
-
-func replace_enemy():
-	var r_pos = Model.get_position_of_random_white_piece()
-	
-	enemy_pos = r_pos
-	black_turn()
-	Model.board[r_pos.y][r_pos.x].piece.color = Model.PieceColor.Black
-	$Sounds/Change.play()
-	get_square_at(r_pos.x, r_pos.y).spin()
-	
-func show_ui(ui: Control):
-	ui.visible = true
-	ui.process_mode = Node.PROCESS_MODE_INHERIT
-
-func hide_ui(ui: Control):
-	ui.visible = false
-	ui.process_mode = Node.PROCESS_MODE_DISABLED
-
-# Called every frame. 'delta' is the elapsed time since the previous frame.
-func _process(delta: float) -> void:
-	#print(Model.board[0][0].empty)
-	if game_over:
-		hide_ui($BattlePhaseUI)
-		show_ui($GameOverUI)
-		AudioServer.set_bus_effect_enabled(AudioServer.get_bus_index(\"Music\"), 0, true)
-		time_since_game_over += delta
-		$KingImage.position = Vector2(529, 529 - 250) + Vector2(time_since_game_over * 500, ((time_since_game_over - 0.5)**2) * 1000)
-		$KingImage.rotation = time_since_game_over * 20
-		$KingImage/Smoke.emitting = true
-		return
-		
-	if stop:
-		return
-	match phase:
-		Phase.Placement:
-			if !click.is_connected(placement):
-				click.connect(placement)
-			hide_ui($BattlePhaseUI)
-			show_ui($PlacementPhaseUI)
-			if len(court) > 0:
-				$PlacementPhaseUI/Piece.texture = Model.get_white_piece_asset(court.front())
-			else:
-				$PlacementPhaseUI/Piece.texture = null
-				$BattlePhaseAnnounce.visible = true
-				stop = true
-				await get_tree().create_timer(1).timeout
-				stop = false
-				$BattlePhaseAnnounce.visible = false
-				phase = Phase.Battle
-				replace_enemy()
-				click.disconnect(placement)
-			
-
-			
-		Phase.Battle:
-			show_ui($BattlePhaseUI)
-			hide_ui($PlacementPhaseUI)
-			if !click.is_connected(battle):
-				click.connect(battle)
-			if turn == Model.PieceColor.Black:
-				stop = true
-				await get_tree().create_timer(0.7).timeout
-				stop = false
-				if enemy_pos != null:
-					ai_move_piece_on_enemy_pos()
-					if enemy_pos.x >= 4 && enemy_pos.y >= 4 && enemy_pos.x <= 6 && enemy_pos.y <= 6:
-						health -= 1
-						$Camera2D.trauma = 3
-						if health == 0:
-							$Camera2D.trauma = 5
-							game_over = true
-							$Sounds/GameOver.play()
-						else:
-							$Sounds/Hit.play()
-					white_turn()
-				else:
-					replace_enemy()
-					
-			if turn == Model.PieceColor.White:
-				if !Model.get_all_white_pieces():
-					black_turn()
-				
-func _exit_tree() -> void:
-	AudioServer.set_bus_effect_enabled(AudioServer.get_bus_index(\"Music\"), 0, false)
-"
 
 [sub_resource type="Curve" id="Curve_iotsf"]
 _data = [Vector2(0.022522524, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
@@ -260,10 +46,25 @@ script/source = "extends Sprite2D
 func _ready() -> void:
 	pass # Replace with function body.
 
+var t = 0.0
+# Called every frame. 'delta' is the elapsed time since the previous frame.
+func _process(delta: float) -> void:
+	t += delta
+	rotation = sin(10*t) / 10
+"
+
+[sub_resource type="GDScript" id="GDScript_boyg6"]
+script/source = "extends Control
+
+
+# Called when the node enters the scene tree for the first time.
+func _ready() -> void:
+	pass # Replace with function body.
+
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:
-	rotation = randf() / 30
+	pass
 "
 
 [sub_resource type="GDScript" id="GDScript_7jktm"]
@@ -286,6 +87,9 @@ font = ExtResource("8_mfdv2")
 
 [sub_resource type="CompressedTexture2D" id="CompressedTexture2D_80cx4"]
 load_path = "res://.godot/imported/again.png-4b91db88317793a0d1943651ae465aea.ctex"
+
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_e8heu"]
+load_path = "res://.godot/imported/menu.png-507092a63be01007fcca0624aab4189b.ctex"
 
 [sub_resource type="GDScript" id="GDScript_j5wjh"]
 script/source = "extends Camera2D
@@ -310,7 +114,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-script = SubResource("GDScript_e8heu")
+script = ExtResource("1_boyg6")
 
 [node name="ColorRect" type="ColorRect" parent="." unique_id=1707604222]
 layout_mode = 0
@@ -813,17 +617,23 @@ texture = ExtResource("5_7jktm")
 script = SubResource("GDScript_ryrav")
 
 [node name="PlacementPhaseUI" type="Control" parent="." unique_id=40018054]
-visible = false
 anchors_preset = 0
 offset_left = 1056.0
 offset_right = 1584.0
 offset_bottom = 1056.0
+script = SubResource("GDScript_boyg6")
 
 [node name="Piece" type="Sprite2D" parent="PlacementPhaseUI" unique_id=1244448271]
 position = Vector2(180, 192)
 scale = Vector2(2.5, 2.5)
 texture = ExtResource("4_fc0e3")
 script = SubResource("GDScript_7jktm")
+
+[node name="ClickAnywhereOnTheBoardToPlaceThisPiece" type="Sprite2D" parent="PlacementPhaseUI" unique_id=342698664]
+position = Vector2(295, 399)
+rotation = 0.037813745
+scale = Vector2(0.76156014, 0.76156014)
+texture = ExtResource("6_rvswv")
 
 [node name="BattlePhaseUI" type="Control" parent="." unique_id=1972776431]
 visible = false
@@ -859,12 +669,12 @@ texture = ExtResource("7_hve3p")
 
 [node name="ScoreLabel" type="Label" parent="BattlePhaseUI" unique_id=1628944298]
 layout_mode = 0
-offset_left = 363.97693
-offset_top = 320.97693
-offset_right = 489.97693
-offset_bottom = 448.97696
+offset_left = 344.0
+offset_top = 339.0
+offset_right = 595.0
+offset_bottom = 467.00003
 scale = Vector2(0.76, 0.76)
-text = "3"
+text = "12"
 label_settings = SubResource("LabelSettings_iotsf")
 
 [node name="GameOverUI" type="Control" parent="." unique_id=1572580307]
@@ -877,10 +687,10 @@ script = ExtResource("9_80cx4")
 
 [node name="GoAgain" type="TextureButton" parent="GameOverUI" unique_id=869660987]
 layout_mode = 0
-offset_left = 146.00002
-offset_top = 288.0
-offset_right = 242.00002
-offset_bottom = 384.0
+offset_left = 124.0
+offset_top = 476.0
+offset_right = 220.0
+offset_bottom = 572.0
 rotation = 0.2617994
 scale = Vector2(2.9999952, 2.9999952)
 texture_normal = SubResource("CompressedTexture2D_80cx4")
@@ -888,6 +698,44 @@ texture_pressed = SubResource("CompressedTexture2D_80cx4")
 texture_hover = SubResource("CompressedTexture2D_80cx4")
 texture_disabled = SubResource("CompressedTexture2D_80cx4")
 texture_focused = SubResource("CompressedTexture2D_80cx4")
+
+[node name="ScoreIs" type="Sprite2D" parent="GameOverUI" unique_id=1680436929]
+position = Vector2(163.97696, 409.97696)
+rotation = -0.2617994
+scale = Vector2(3.3166254, 3.3166254)
+texture = ExtResource("7_hve3p")
+
+[node name="ScoreLabel" type="Label" parent="GameOverUI" unique_id=482108696]
+layout_mode = 0
+offset_left = 352.97693
+offset_top = 285.977
+offset_right = 603.9769
+offset_bottom = 413.977
+scale = Vector2(0.76, 0.76)
+text = "12"
+label_settings = SubResource("LabelSettings_iotsf")
+
+[node name="GameOver" type="Sprite2D" parent="GameOverUI" unique_id=983500599]
+position = Vector2(256, 158)
+rotation = 0.06390089
+scale = Vector2(1.2819957, 1.2819957)
+texture = ExtResource("11_e8heu")
+
+[node name="Menu" type="TextureButton" parent="GameOverUI" unique_id=724550159]
+z_index = 1000
+z_as_relative = false
+layout_mode = 0
+offset_left = 270.0
+offset_top = 862.0
+offset_right = 558.0
+offset_bottom = 1054.0
+rotation = 0.13956968
+scale = Vector2(0.77510315, 0.77510315)
+texture_normal = SubResource("CompressedTexture2D_e8heu")
+texture_pressed = SubResource("CompressedTexture2D_e8heu")
+texture_hover = SubResource("CompressedTexture2D_e8heu")
+texture_disabled = SubResource("CompressedTexture2D_e8heu")
+texture_focused = SubResource("CompressedTexture2D_e8heu")
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=1658518788]
 position = Vector2(792, 528)

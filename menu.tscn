@@ -1,9 +1,217 @@
 [gd_scene format=3 uid="uid://8qyelvuvf7wd"]
 
+[ext_resource type="Texture2D" uid="uid://cswj3wpstf30q" path="res://assets/knight_w.png" id="1_ouk20"]
+[ext_resource type="Texture2D" uid="uid://bqgs8b3fy4aqw" path="res://assets/play.png" id="2_mae5d"]
+[ext_resource type="Texture2D" uid="uid://dybwfn6eh5hok" path="res://assets/title.png" id="3_mae5d"]
+[ext_resource type="Texture2D" uid="uid://cqi1jqog67c61" path="res://assets/arrow.png" id="4_h1wq0"]
+[ext_resource type="Script" uid="uid://bjtqiqpgkcjy1" path="res://tutorial_slideshow.gd" id="4_kk3ma"]
+[ext_resource type="Texture2D" uid="uid://cyjr34481fcyi" path="res://assets/slideshow/slide1.png" id="5_iqepy"]
+[ext_resource type="Texture2D" uid="uid://fj6up2yal07a" path="res://assets/slideshow/slide2.png" id="6_h1wq0"]
+[ext_resource type="Texture2D" uid="uid://vr4arelxshdj" path="res://assets/next.png" id="6_iqepy"]
+[ext_resource type="Texture2D" uid="uid://ds6givxfbfvw8" path="res://assets/slideshow/slide3.png" id="7_dwrpx"]
+[ext_resource type="Texture2D" uid="uid://1nu0uxaf23at" path="res://assets/back.png" id="7_h1wq0"]
+[ext_resource type="Texture2D" uid="uid://clp3i0t76h82c" path="res://assets/ok.png" id="8_dwrpx"]
+[ext_resource type="Texture2D" uid="uid://4lad85p1hcof" path="res://assets/slideshow/slide4.png" id="9_g7jxm"]
+[ext_resource type="Texture2D" uid="uid://dmlv0vrboun4i" path="res://assets/slideshow/slide5.png" id="10_jspdm"]
+
+[sub_resource type="GDScript" id="GDScript_ouk20"]
+script/source = "extends Control
+
+
+# Called when the node enters the scene tree for the first time.
+func _ready() -> void:
+	$Play.pressed.connect(get_parent().to_game)
+
+
+# Called every frame. 'delta' is the elapsed time since the previous frame.
+func _process(delta: float) -> void:
+	pass
+"
+
+[sub_resource type="VisualShaderNodeInput" id="VisualShaderNodeInput_ouk20"]
+input_name = "vertex"
+
+[sub_resource type="VisualShaderNodeVectorOp" id="VisualShaderNodeVectorOp_mae5d"]
+default_input_values = [0, Vector2(0, 0), 1, Vector2(0, 0)]
+op_type = 0
+
+[sub_resource type="VisualShaderNodeFloatFunc" id="VisualShaderNodeFloatFunc_4hy44"]
+function = 0
+
+[sub_resource type="VisualShaderNodeVectorDecompose" id="VisualShaderNodeVectorDecompose_ytr4m"]
+default_input_values = [0, Vector2(0, 0)]
+op_type = 0
+
+[sub_resource type="VisualShaderNodeVectorCompose" id="VisualShaderNodeVectorCompose_l48gv"]
+op_type = 0
+
+[sub_resource type="VisualShaderNodeInput" id="VisualShaderNodeInput_ecwwl"]
+input_name = "time"
+
+[sub_resource type="VisualShaderNodeFloatOp" id="VisualShaderNodeFloatOp_kk3ma"]
+
+[sub_resource type="VisualShader" id="VisualShader_nrnbx"]
+mode = 1
+flags/light_only = false
+nodes/vertex/0/position = Vector2(493.33334, 133.33333)
+nodes/vertex/2/node = SubResource("VisualShaderNodeInput_ouk20")
+nodes/vertex/2/position = Vector2(-386.66666, 160)
+nodes/vertex/3/node = SubResource("VisualShaderNodeVectorOp_mae5d")
+nodes/vertex/3/position = Vector2(253.33333, 133.33333)
+nodes/vertex/4/node = SubResource("VisualShaderNodeFloatFunc_4hy44")
+nodes/vertex/4/position = Vector2(266.66666, 506.66666)
+nodes/vertex/5/node = SubResource("VisualShaderNodeVectorDecompose_ytr4m")
+nodes/vertex/5/position = Vector2(-66.666664, 253.33333)
+nodes/vertex/6/node = SubResource("VisualShaderNodeVectorCompose_l48gv")
+nodes/vertex/6/position = Vector2(493.33334, 440)
+nodes/vertex/7/node = SubResource("VisualShaderNodeInput_ecwwl")
+nodes/vertex/7/position = Vector2(-306.66666, 533.3333)
+nodes/vertex/8/node = SubResource("VisualShaderNodeFloatOp_kk3ma")
+nodes/vertex/8/position = Vector2(-13.333333, 400)
+nodes/vertex/connections = PackedInt32Array(2, 0, 3, 0, 3, 0, 0, 0, 2, 0, 5, 0, 6, 0, 3, 1, 4, 0, 6, 0, 5, 1, 8, 0, 8, 0, 4, 0, 7, 0, 8, 1)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_iqepy"]
+shader = SubResource("VisualShader_nrnbx")
+
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_mae5d"]
+load_path = "res://.godot/imported/play.png-659bd52d7667961eaefb6f06b279c2de.ctex"
+
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_h1wq0"]
+load_path = "res://.godot/imported/how.png-56b5236510eabc7e54d3bf314eb26630.ctex"
+
 [node name="Menu" type="Control" unique_id=1413528143]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+offset_top = -1.0
+offset_bottom = -1.0
 grow_horizontal = 2
 grow_vertical = 2
+script = SubResource("GDScript_ouk20")
+
+[node name="KnightW" type="Sprite2D" parent="." unique_id=184518613]
+modulate = Color(1, 1, 1, 0.15294118)
+material = SubResource("ShaderMaterial_iqepy")
+position = Vector2(1063, 626.99994)
+scale = Vector2(11.080002, 11.080002)
+texture = ExtResource("1_ouk20")
+
+[node name="Play" type="TextureButton" parent="." unique_id=378312448]
+layout_mode = 0
+offset_left = 288.0
+offset_top = 612.0
+offset_right = 576.0
+offset_bottom = 804.0
+rotation = -0.18143888
+scale = Vector2(1.7281591, 1.7281591)
+texture_normal = ExtResource("2_mae5d")
+texture_pressed = ExtResource("2_mae5d")
+texture_hover = SubResource("CompressedTexture2D_mae5d")
+texture_disabled = SubResource("CompressedTexture2D_mae5d")
+texture_focused = SubResource("CompressedTexture2D_mae5d")
+
+[node name="Title" type="Sprite2D" parent="." unique_id=1739848689]
+position = Vector2(621.99994, 261.99997)
+scale = Vector2(2.17253, 2.17253)
+texture = ExtResource("3_mae5d")
+
+[node name="Arrow" type="Sprite2D" parent="." unique_id=2009010559]
+position = Vector2(989, 668)
+rotation = 0.2617994
+scale = Vector2(2.8437498, 2.8437498)
+texture = ExtResource("4_h1wq0")
+
+[node name="TutorialSlideshowButton" type="TextureButton" parent="." unique_id=84180733]
+layout_mode = 0
+offset_left = 1207.0001
+offset_top = 378.00006
+offset_right = 1303.0001
+offset_bottom = 474.00006
+rotation = 0.5235988
+scale = Vector2(2.765644, 2.765644)
+texture_normal = SubResource("CompressedTexture2D_h1wq0")
+texture_pressed = SubResource("CompressedTexture2D_h1wq0")
+texture_hover = SubResource("CompressedTexture2D_h1wq0")
+texture_disabled = SubResource("CompressedTexture2D_h1wq0")
+texture_focused = SubResource("CompressedTexture2D_h1wq0")
+
+[node name="TutorialSlideshow" type="Control" parent="." unique_id=716748118]
+visible = false
+anchors_preset = 0
+script = ExtResource("4_kk3ma")
+
+[node name="Bg" type="ColorRect" parent="TutorialSlideshow" unique_id=919516553]
+layout_mode = 0
+offset_top = 1.0
+offset_right = 1584.0
+offset_bottom = 1057.0
+
+[node name="Slide1" type="Sprite2D" parent="TutorialSlideshow" unique_id=1550491010]
+position = Vector2(792, 527)
+texture = ExtResource("5_iqepy")
+
+[node name="Slide2" type="Sprite2D" parent="TutorialSlideshow" unique_id=844917839]
+visible = false
+position = Vector2(792, 527)
+texture = ExtResource("6_h1wq0")
+
+[node name="Slide3" type="Sprite2D" parent="TutorialSlideshow" unique_id=814003958]
+visible = false
+position = Vector2(792, 527)
+texture = ExtResource("7_dwrpx")
+
+[node name="Slide4" type="Sprite2D" parent="TutorialSlideshow" unique_id=544760358]
+visible = false
+position = Vector2(792, 529)
+texture = ExtResource("9_g7jxm")
+
+[node name="Slide5" type="Sprite2D" parent="TutorialSlideshow" unique_id=1242823687]
+visible = false
+position = Vector2(792, 529)
+texture = ExtResource("10_jspdm")
+
+[node name="NextButton" type="TextureButton" parent="TutorialSlideshow" unique_id=730765087]
+layout_mode = 0
+offset_left = 1344.0
+offset_top = 814.0
+offset_right = 1440.0
+offset_bottom = 910.0
+scale = Vector2(2.4161806, 2.4161806)
+texture_normal = ExtResource("6_iqepy")
+texture_pressed = ExtResource("6_iqepy")
+texture_hover = ExtResource("6_iqepy")
+texture_disabled = ExtResource("6_iqepy")
+texture_focused = ExtResource("6_iqepy")
+
+[node name="BackButton" type="TextureButton" parent="TutorialSlideshow" unique_id=1400142714]
+layout_mode = 0
+offset_left = 28.0
+offset_top = 814.0
+offset_right = 124.0
+offset_bottom = 910.0
+scale = Vector2(2.4161806, 2.4161806)
+texture_normal = ExtResource("7_h1wq0")
+texture_pressed = ExtResource("7_h1wq0")
+texture_hover = ExtResource("7_h1wq0")
+texture_disabled = ExtResource("7_h1wq0")
+texture_focused = ExtResource("7_h1wq0")
+
+[node name="OkButton" type="TextureButton" parent="TutorialSlideshow" unique_id=1789992676]
+visible = false
+layout_mode = 0
+offset_left = 1347.0
+offset_top = 819.0
+offset_right = 1443.0
+offset_bottom = 915.0
+scale = Vector2(2.4161806, 2.4161806)
+texture_normal = ExtResource("8_dwrpx")
+texture_pressed = ExtResource("8_dwrpx")
+texture_hover = ExtResource("8_dwrpx")
+texture_disabled = ExtResource("8_dwrpx")
+texture_focused = ExtResource("8_dwrpx")
+
+[connection signal="pressed" from="TutorialSlideshowButton" to="TutorialSlideshow" method="_on_tutorial_slideshow_button_pressed"]
+[connection signal="pressed" from="TutorialSlideshow/NextButton" to="TutorialSlideshow" method="_on_next_button_pressed"]
+[connection signal="pressed" from="TutorialSlideshow/BackButton" to="TutorialSlideshow" method="_on_back_button_pressed"]
+[connection signal="pressed" from="TutorialSlideshow/OkButton" to="TutorialSlideshow" method="_on_ok_button_pressed"]
