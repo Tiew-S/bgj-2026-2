@@ -35,6 +35,9 @@ func _on_back_button_pressed() -> void:
 		slides[current_slide].visible = true
 	else:
 		visible = false
+	if current_slide != len(slides) - 1:
+		$OkButton.visible = false
+		$NextButton.visible = true
 
 
 func _on_ok_button_pressed() -> void:

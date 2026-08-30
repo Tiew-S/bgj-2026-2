@@ -81,6 +81,8 @@ func get_legal_positions_for_piece_at(x: int, y: int):
 					var pos = Vector2i(x, y) + i*dir
 					if !is_in_board(pos):
 						break
+					if pos.x == 5 && pos.y == 5:
+						break
 					if !board[pos.y][pos.x].empty:
 						if (board[y][x].piece.color == \
 						board[pos.y][pos.x].piece.color):
@@ -94,6 +96,8 @@ func get_legal_positions_for_piece_at(x: int, y: int):
 				for i in range(1, 11):
 					var pos = Vector2i(x, y) + i*dir
 					if !is_in_board(pos):
+						break
+					if pos.x == 5 && pos.y == 5:
 						break
 					if !board[pos.y][pos.x].empty:
 						if (board[y][x].piece.color == \
@@ -109,6 +113,8 @@ func get_legal_positions_for_piece_at(x: int, y: int):
 					var pos = Vector2i(x, y) + i*dir
 					#print(pos)
 					if !is_in_board(pos):
+						break
+					if pos.x == 5 && pos.y == 5:
 						break
 					if !board[pos.y][pos.x].empty:
 						if (board[y][x].piece.color == \
@@ -151,6 +157,7 @@ func _ready():
 		for x in range(11):
 			var square: Square = Square.new()
 			square.empty = true
+			square.empty = !(x == 5 && y == 5)
 			square.piece = null
 			
 			for piece in [PieceType.Rook, PieceType.Bishop, PieceType.Queen, PieceType.Knight]:

@@ -27,7 +27,7 @@ var court = [
 signal click(x, y)
 
 func placement(x: int, y: int):
-	if len(court):
+	if len(court) && !(x == 5 && y == 5):
 		if Model.board[y][x].empty:
 			$Sounds/PlacePiece.play()
 			Model.board[y][x].empty = false
